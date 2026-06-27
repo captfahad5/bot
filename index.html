@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Martingale Trading Bot</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace; font-size: 13px; }
+  input, button { font-family: inherit; }
+  input:focus { outline: none; border-color: #3b82f6 !important; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  .blink { animation: pulse 1s infinite; }
+
+  /* ── DARK THEME (default) ── */
+  body.theme-dark {
+    --bg-page:    #0a0e1a;
+    --bg-panel:   #0f1629;
+    --bg-sidebar: #0d1425;
+    --bg-input:   #0a0e1a;
+    --bg-card:    #0f1629;
+    --bg-row-alt: #0f1a2e;
+    --bg-filled:  #0f2a1e;
+    --bg-next:    #1e1a0f;
+    --bg-override:#0d1a2e;
+    --bg-muted:   #111827;
+    --bg-sell:    #071a0f;
+    --bg-loss:    #1a0707;
+    --bg-limit:   #0a1a3a;
+    --bg-lim-act: #0a0e1a;
+    --border:     #1e2a45;
+    --border2:    #2d3f60;
+    --text-primary:   #e2e8f0;
+    --text-secondary: #94a3b8;
+    --text-muted:     #64748b;
+    --text-faint:     #475569;
+    --text-ghost:     #374151;
+    --c-green:        #00ff87;
+    --c-green2:       #22c55e;
+    --c-green3:       #16a34a;
+    --c-green-soft:   #86efac;
+    --c-green-border: #166534;
+    --c-green-border2:#1e3a2a;
+    --c-green-border3:#1e3a00;
+    --c-red:          #f87171;
+    --c-red2:         #ef4444;
+    --c-red-border:   #7f1d1d;
+    --c-red-border-soft:#3f1515;
+    --c-red-solid:    #dc2626;
+    --c-blue:         #60a5fa;
+    --c-blue-solid:   #2563eb;
+    --c-blue-soft:    #1e3a5f;
+    --c-amber:        #f59e0b;
+    --c-purple:       #a78bfa;
+    --c-purple-border:#4c1d95;
+    --c-purple-soft:  #c4b5fd;
+    --c-purple-solid: #7c3aed;
+    --bg-stop-active: #3f0f0f;
+    --bg-live-idle:   #1a0a0a;
+    color: var(--text-primary);
+    background: var(--bg-page);
+  }
+  body.theme-dark ::-webkit-scrollbar-track { background: #0a0e1a; }
+  body.theme-dark ::-webkit-scrollbar-thumb { background: #1e2a45; border-radius: 2px; }
+
+  /* ── LIGHT THEME ── */
+  body.theme-light {
+    --bg-page:    #f0f4f8;
+    --bg-panel:   #ffffff;
+    --bg-sidebar: #f8fafc;
+    --bg-input:   #ffffff;
+    --bg-card:    #ffffff;
+    --bg-row-alt: #eef2ff;
+    --bg-filled:  #dcfce7;
+    --bg-next:    #fef9c3;
+    --bg-override:#ede9fe;
+    --bg-muted:   #f1f5f9;
+    --bg-sell:    #f0fdf4;
+    --bg-loss:    #fff1f2;
+    --bg-limit:   #eff6ff;
+    --bg-lim-act: #f8fafc;
+    --border:     #cbd5e1;
+    --border2:    #94a3b8;
+    --text-primary:   #0f172a;
+    --text-secondary: #334155;
+    --text-muted:     #475569;
+    --text-faint:     #64748b;
+    --text-ghost:     #94a3b8;
+    --c-green:        #15803d;
+    --c-green2:       #16a34a;
+    --c-green3:       #16a34a;
+    --c-green-soft:   #15803d;
+    --c-green-border: #86efac;
+    --c-green-border2:#bbf7d0;
+    --c-green-border3:#bbf7d0;
+    --c-red:          #dc2626;
+    --c-red2:         #dc2626;
+    --c-red-border:   #fca5a5;
+    --c-red-border-soft:#fecaca;
+    --c-red-solid:    #dc2626;
+    --c-blue:         #2563eb;
+    --c-blue-solid:   #2563eb;
+    --c-blue-soft:    #dbeafe;
+    --c-amber:        #b45309;
+    --c-purple:       #7c3aed;
+    --c-purple-border:#ddd6fe;
+    --c-purple-soft:  #6d28d9;
+    --c-purple-solid: #7c3aed;
+    --bg-stop-active: #fee2e2;
+    --bg-live-idle:   #fef2f2;
+    color: var(--text-primary);
+    background: var(--bg-page);
+  }
+  body.theme-light ::-webkit-scrollbar-track { background: #f0f4f8; }
+  body.theme-light ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+  body.theme-light input, body.theme-light select {
+    background: var(--bg-input) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--border) !important;
+  }
+  body.theme-light input::placeholder { color: #94a3b8; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>document.body.className="theme-dark";</script>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ── HMAC-SHA256 via Web Crypto API ──────────────────────────────────────────
+async function hmacSHA256(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name:"HMAC", hash:"SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2,"0")).join("");
+}
+
+// ── EXCHANGE ADAPTERS ────────────────────────────────────────────────────────
+const EXCHANGES = {
+  binance: {
+    name:"Binance", color:"#F0B90B",
+    async getPrice(sym) {
+      const r = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${sym}`);
+      const d = await r.json(); return parseFloat(d.price);
+    },
+    async getBalance(key, secret, asset) {
+      const ts = Date.now(), qs = `timestamp=${ts}`;
+      const sig = await hmacSHA256(secret, qs);
+      const r = await fetch(`https://api.binance.com/api/v3/account?${qs}&signature=${sig}`, { headers:{"X-MBX-APIKEY":key} });
+      const d = await r.json();
+      if (d.code) throw new Error(d.msg);
+      const b = d.balances?.find(x => x.asset === asset);
+      return b ? parseFloat(b.free) : 0;
+    },
+    async placeOrder(key, secret, _pp, sym, side, qty, price) {
+      const ts = Date.now();
+      let p = `symbol=${sym}&side=${side}&type=${price?"LIMIT":"MARKET"}&quantity=${qty}&timestamp=${ts}`;
+      if (price) p += `&price=${price}&timeInForce=GTC`;
+      const sig = await hmacSHA256(secret, p);
+      const r = await fetch(`https://api.binance.com/api/v3/order`, {
+        method:"POST", headers:{"X-MBX-APIKEY":key,"Content-Type":"application/x-www-form-urlencoded"},
+        body:`${p}&signature=${sig}`
+      });
+      const d = await r.json();
+      if (d.code) throw new Error(d.msg);
+      return d;
+    }
+  },
+  mexc: {
+    name:"MEXC", color:"#2196F3",
+    async getPrice(sym) {
+      const r = await fetch(`https://api.mexc.com/api/v3/ticker/price?symbol=${sym}`);
+      const d = await r.json(); return parseFloat(d.price);
+    },
+    async getBalance(key, secret, asset) {
+      const ts = Date.now(), qs = `timestamp=${ts}`;
+      const sig = await hmacSHA256(secret, qs);
+      const r = await fetch(`https://api.mexc.com/api/v3/account?${qs}&signature=${sig}`, { headers:{"X-MEXC-APIKEY":key} });
+      const d = await r.json();
+      if (d.code) throw new Error(d.msg);
+      const b = d.balances?.find(x => x.asset === asset);
+      return b ? parseFloat(b.free) : 0;
+    },
+    async placeOrder(key, secret, _pp, sym, side, qty, price) {
+      const ts = Date.now();
+      let p = `symbol=${sym}&side=${side}&type=${price?"LIMIT_ORDER":"MARKET_ORDER"}&quantity=${qty}&timestamp=${ts}`;
+      if (price) p += `&price=${price}`;
+      const sig = await hmacSHA256(secret, p);
+      const r = await fetch(`https://api.mexc.com/api/v3/order`, {
+        method:"POST", headers:{"X-MEXC-APIKEY":key,"Content-Type":"application/x-www-form-urlencoded"},
+        body:`${p}&signature=${sig}`
+      });
+      const d = await r.json();
+      if (d.code) throw new Error(d.msg);
+      return d;
+    }
+  },
+  bitget: {
+    name:"Bitget", color:"#00C087",
+    async getPrice(sym) {
+      const r = await fetch(`https://api.bitget.com/api/v2/spot/market/tickers?symbol=${sym}`);
+      const d = await r.json();
+      return parseFloat(d.data?.[0]?.lastPr || 0);
+    },
+    async getBalance(key, secret, pp, asset) {
+      const ts = Date.now().toString(), path="/api/v2/spot/account/assets";
+      const sig = btoa(await hmacSHA256(secret, ts+"GET"+path));
+      const r = await fetch(`https://api.bitget.com${path}?coin=${asset}`, {
+        headers:{"ACCESS-KEY":key,"ACCESS-SIGN":sig,"ACCESS-TIMESTAMP":ts,"ACCESS-PASSPHRASE":pp}
+      });
+      const d = await r.json();
+      if (d.code !== "00000") throw new Error(d.msg);
+      return parseFloat(d.data?.[0]?.available || 0);
+    },
+    async placeOrder(key, secret, pp, sym, side, qty, price) {
+      const ts = Date.now().toString(), path="/api/v2/spot/trade/place-order";
+      const body = JSON.stringify({ symbol:sym, side:side.toLowerCase(), orderType:price?"limit":"market", size:qty.toString(), ...(price?{price:price.toString()}:{}) });
+      const sig = btoa(await hmacSHA256(secret, ts+"POST"+path+body));
+      const r = await fetch(`https://api.bitget.com${path}`, {
+        method:"POST",
+        headers:{"ACCESS-KEY":key,"ACCESS-SIGN":sig,"ACCESS-TIMESTAMP":ts,"ACCESS-PASSPHRASE":pp,"Content-Type":"application/json"},
+        body
+      });
+      const d = await r.json();
+      if (d.code !== "00000") throw new Error(d.msg);
+      return d;
+    }
+  }
+};
+
+// ── MARTINGALE CALCULATOR ────────────────────────────────────────────────────
+function calcLevels(cfg, baseline=null, overrides={}) {
+  // overrides: { [levelIndex]: { price?, amount? } }
+  // Lets the user pin buy price or order size for any level.
+  // Cascade: overridden price becomes the new base for subsequent auto-drops.
+  const { baseAmount, multiplier, maxLevels, entryPrice, dropPercent, tpPercent } = cfg;
+  const lvls = []; let price = +entryPrice, amt = +baseAmount, tCost = 0, tQty = 0;
+  const filledCount = baseline ? baseline.filledCount : -1;
+  for (let i = 0; i < +maxLevels; i++) {
+    if (i > 0) amt *= +multiplier;
+    if (baseline && i === filledCount) {
+      price = baseline.anchorPrice * (1 - +dropPercent/100);
+      tCost = baseline.totalCost;
+      tQty  = baseline.totalQty;
+    } else if (i > 0) {
+      price *= (1 - +dropPercent/100);
+    }
+    const ov = overrides[i] || {};
+    if (ov.price  != null && +ov.price  > 0) price = +ov.price;
+    if (ov.amount != null && +ov.amount > 0) amt   = +ov.amount;
+    const isOverridden = !!(ov.price || ov.amount);
+    tCost += amt; const qty = amt / price; tQty += qty;
+    const avg = tCost / tQty;
+    const tp = avg * (1 + +tpPercent/100);
+    const lossVsEntry = ((price - +entryPrice) / +entryPrice) * 100;
+    const profitAtTP = (tp - avg) * tQty;
+    lvls.push({ level:i+1, price:+price.toFixed(6), amount:+amt.toFixed(4), qty:+qty.toFixed(6), totalCost:+tCost.toFixed(4), totalQty:+tQty.toFixed(6), avgPrice:+avg.toFixed(6), tpPrice:+tp.toFixed(6), lossVsEntry:+lossVsEntry.toFixed(2), profitAtTP:+profitAtTP.toFixed(4), isOverridden });
+  }
+  return lvls;
+}
+
+// ── SMALL UI COMPONENTS ──────────────────────────────────────────────────────
+const Input = ({label, value, onChange, placeholder, type="text", style={}}) => (
+  <div style={{marginBottom:12}}>
+    {label && <div style={{color:"var(--text-muted)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>{label}</div>}
+    <input type={type} value={value} onChange={onChange} placeholder={placeholder}
+      style={{width:"100%",background:"var(--bg-input)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12,...style}} />
+  </div>
+);
+
+const Card = ({children, style={}}) => (
+  <div style={{background:"var(--bg-panel)",border:"1px solid var(--border)",borderRadius:8,padding:16,...style}}>{children}</div>
+);
+
+const SectionTitle = ({children}) => (
+  <div style={{color:"var(--text-secondary)",fontSize:10,letterSpacing:1,marginBottom:14,textTransform:"uppercase"}}>{children}</div>
+);
+
+// ── MAIN APP ─────────────────────────────────────────────────────────────────
+function App() {
+  const [tab, setTab]           = useState("config");
+  const [theme, setTheme]       = useState("dark");
+  const toggleTheme = () => setTheme(t => t==="dark"?"light":"dark");
+  // Apply theme class to body
+  useEffect(() => {
+    document.body.className = "theme-" + theme;
+  }, [theme]);
+  const [exchange, setExchange] = useState("binance");
+  const [creds, setCreds]       = useState({apiKey:"",apiSecret:"",passphrase:""});
+  const [base, setBase]         = useState("BTC");
+  const [quote, setQuote]       = useState("USDT");
+  const symbol = base + quote;
+
+  const [cfg, setCfg] = useState({
+    baseAmount:"10", multiplier:"2", maxLevels:"5",
+    entryPrice:"", dropPercent:"2", tpPercent:"1.5", triggerMode:"auto"
+  });
+  const setC = (k,v) => setCfg(c=>({...c,[k]:v}));
+
+  const [levels,      setLevels]      = useState([]);
+  const [livePrice,   setLivePrice]   = useState(null);
+  const [balance,     setBalance]     = useState(null);
+  const [simMode,     setSimMode]     = useState(true);
+  const [priceMode,   setPriceMode]   = useState("live");
+  const [manualPrice, setManualPrice] = useState("");
+  const [targetPrice, setTargetPrice] = useState("");
+  const [targetProfit,setTargetProfit]= useState("");
+  const [targetAvgPrice, setTargetAvgPrice] = useState("");
+  const [lvlQuickTargetAvg, setLvlQuickTargetAvg] = useState("");
+  const [taaAvg,  setTaaAvg]  = useState(""); // manual override for target avg adjuster — "" = use live
+  const [taaMkt,  setTaaMkt]  = useState("");
+  const [taaCost, setTaaCost] = useState("");
+  const [taaAvgLocked,  setTaaAvgLocked]  = useState(false);
+  const [taaMktLocked,  setTaaMktLocked]  = useState(false);
+  const [taaCostLocked, setTaaCostLocked] = useState(false);
+  const [customSellPrice, setCustomSellPrice] = useState(""); // draft text in the input box
+  const [armedSellPrice,  setArmedSellPrice]  = useState(""); // committed target — only this one drives the bot
+  const [lastSell, setLastSell] = useState(null); // {price, pnl, qty, ts} — shown as sold banner
+  const customSellPriceRef = React.useRef("");
+  const [manualOrderAmt,  setManualOrderAmt]  = useState("");
+  const [manualOrderPrice,setManualOrderPrice]= useState("");
+  const [limitOrders,     setLimitOrders]     = useState([]); // [{id,amount,triggerPrice,status:'pending'|'filled'|'cancelled'}]
+  const [manualEntries,   setManualEntries]   = useState([]); // [{id,amount,qty,price,type:'manual'|'limit'}]
+  const [editingEntry,    setEditingEntry]    = useState(null); // {id, level, price, cost} being edited
+  const [editFields,      setEditFields]      = useState({level:'', price:'', cost:''});
+  const [levelOverrides,  setLevelOverrides]  = useState({}); // {[levelIdx]: {price?,amount?}}
+  const limitOrdersRef = React.useRef([]);
+  const [isRunning,  setIsRunning]  = useState(false);
+  const [logs,       setLogs]       = useState([]);
+  const [error,      setError]      = useState("");
+
+  const [bot, setBot] = useState({
+    currentLevel:0, filledLevels:[], totalCost:0, totalQty:0,
+    avgEntryPrice:0, tpPrice:0, status:"idle"
+  });
+
+  const botRef   = useRef(bot);   botRef.current = bot;
+  limitOrdersRef.current = limitOrders;
+  const priceRef   = useRef(null);
+  const intRef     = useRef(null);
+  const isBuyingRef = useRef(false);  // duplicate-order guard — true while a BUY API call is in-flight
+  const isSellingRef = useRef(false); // same guard for SELL
+
+  // Captured ONCE at the moment a manual order or limit order fills:
+  // { filledCount, totalCost, totalQty, anchorPrice }. Everything before this point
+  // in the level schedule is left as originally planned; the level at index
+  // `filledCount` (the next one that hasn't fired yet) gets its price rebased to
+  // drop dropPercent% off `anchorPrice` (the real blended avg right after the
+  // intervention), and cost/qty restart from the real totals. Levels after that
+  // continue cascading normally from the rebased price. This must NOT be re-derived
+  // from live bot state every tick — only avg price (not the marginal price chain)
+  // would get used for every future level, pulling trigger prices up toward avg
+  // and cascading false-fires on every tick.
+  const [cascadeAnchor, setCascadeAnchor] = useState(null);
+  const cascadeAnchorRef = useRef(null); cascadeAnchorRef.current = cascadeAnchor;
+  const levelOverridesRef = useRef({}); levelOverridesRef.current = levelOverrides;
+
+  // The bot only ever reacts to armedSellPrice, never to the raw draft text in the
+  // input box. Typing alone can never trigger a sell — the user must press Submit.
+  useEffect(() => {
+    customSellPriceRef.current = armedSellPrice;
+  }, [armedSellPrice]);
+
+  const submitSellPrice = () => {
+    const v = +customSellPrice;
+    if (v > 0) setArmedSellPrice(String(v));
+  };
+  const clearSellPrice = () => {
+    setCustomSellPrice("");
+    setArmedSellPrice("");
+  };
+
+  const log = useCallback((msg, type="info") => {
+    setLogs(p=>[{ts:new Date().toLocaleTimeString(),msg,type},...p].slice(0,300));
+  },[]);
+
+  // Live price poll
+  useEffect(() => {
+    const fetch_ = async () => {
+      try {
+        const p = await EXCHANGES[exchange].getPrice(symbol);
+        setLivePrice(p); priceRef.current = p;
+      } catch(_) {}
+    };
+    fetch_();
+    const id = setInterval(fetch_, 3000);
+    return () => clearInterval(id);
+  }, [exchange, symbol]);
+
+  // Recalc levels — only rebases off cascadeAnchor (set once, at the moment of a
+  // manual/limit intervention). Ordinary systematic fills don't touch this, so the
+  // plain marginal-price chain (level price = previous level price × (1-drop%))
+  // stays intact unless you've actually injected outside capital.
+  useEffect(() => {
+    if (cfg.entryPrice) setLevels(calcLevels(cfg, cascadeAnchor, levelOverrides));
+    else setLevels([]);
+  }, [cfg, cascadeAnchor, levelOverrides]);
+
+  // Bot tick
+  const tick = useCallback(async () => {
+    const state  = botRef.current;
+    const nowPrice = priceMode==="manual" ? +manualPrice : priceRef.current;
+    if (!nowPrice) return;
+    const lvls = calcLevels(cfg, cascadeAnchorRef.current, levelOverridesRef.current);
+    if (!lvls.length) return;
+
+    // Limit order check — track a local running cost/qty (seeded from actual current
+    // state) so that if more than one limit order fills within the same tick, each
+    // one's cumulative snapshot correctly includes the ones before it.
+    let runningCost = state.totalCost, runningQty = state.totalQty;
+    const pendingLimits = limitOrdersRef.current.filter(o=>o.status==='pending');
+    for (const o of pendingLimits) {
+      if (nowPrice <= o.triggerPrice) {
+        const qty = o.amount / nowPrice;
+        log(`📌 Limit order triggered — $${o.amount} @ $${nowPrice} (target ≤ $${o.triggerPrice})`, "buy");
+        if (!simMode) {
+          try {
+            await EXCHANGES[exchange].placeOrder(creds.apiKey, creds.apiSecret, creds.passphrase, symbol, "BUY", qty.toFixed(6), o.triggerPrice);
+            log(`✅ Limit BUY placed: ${qty.toFixed(6)} ${base} @ $${o.triggerPrice}`, "success");
+          } catch(e) { log(`❌ Limit BUY failed: ${e.message}`, "error"); continue; }
+        } else {
+          log(`[SIM] Limit BUY ${qty.toFixed(6)} ${base} @ $${nowPrice} ($${o.amount})`, "buy");
+        }
+        const tc = runningCost + o.amount;
+        const tq = runningQty  + qty;
+        const avg = tc / tq;
+        const tp  = avg * (1 + +cfg.tpPercent/100);
+        const lossVsEntry = cfg.entryPrice ? ((nowPrice - +cfg.entryPrice) / +cfg.entryPrice) * 100 : 0;
+        runningCost = tc; runningQty = tq;
+        setLimitOrders(prev => prev.map(x => x.id===o.id ? {...x, status:'filled', filledAt:nowPrice} : x));
+        setManualEntries(prev => [...prev, { id:Date.now(), amount:o.amount, qty, price:nowPrice, triggerPrice:o.triggerPrice, type:'limit', cumCost:tc, cumQty:tq, cumAvg:avg, cumTp:tp, lossVsEntry }]);
+        setBot(prev => ({ ...prev, totalCost:tc, totalQty:tq, avgEntryPrice:avg, tpPrice:tp, status:'running' }));
+        setCascadeAnchor({ filledCount: state.currentLevel, totalCost:tc, totalQty:tq, anchorPrice:avg });
+      }
+    }
+
+    // Take profit check — honours user custom sell price if set, else auto TP
+    const csp = +customSellPriceRef.current;
+    const effectiveSellPrice = csp > 0 ? csp : state.tpPrice;
+    if (state.totalQty > 0 && effectiveSellPrice > 0 && nowPrice >= effectiveSellPrice) {
+      const sellLabel = csp > 0 ? `Custom Sell $${csp}` : `Auto TP $${state.tpPrice.toFixed(4)}`;
+      const pnlAmt = ((nowPrice - state.avgEntryPrice) * state.totalQty).toFixed(2);
+      log(`🎯 ${sellLabel} hit at $${nowPrice}! P&L: +$${pnlAmt}. Selling ${state.totalQty.toFixed(6)} ${base}`, "success");
+      if (!simMode) {
+        if (isSellingRef.current) { log(`⏳ SELL already in-flight, skipping tick`, "warn"); return; }
+        isSellingRef.current = true;
+        try {
+          await EXCHANGES[exchange].placeOrder(creds.apiKey, creds.apiSecret, creds.passphrase, symbol, "SELL", state.totalQty.toFixed(6), csp > 0 ? csp : null);
+          log(`✅ SELL order confirmed by exchange`, "success");
+          setLastSell({ price: nowPrice, pnl: pnlAmt, qty: state.totalQty.toFixed(6), ts: new Date().toLocaleTimeString() });
+          // ✅ Only reset AFTER confirmed — never reset on failure
+          setBot({currentLevel:0,filledLevels:[],totalCost:0,totalQty:0,avgEntryPrice:0,tpPrice:0,status:"idle"});
+          setCascadeAnchor(null);
+          setCustomSellPrice("");
+          setArmedSellPrice("");
+          setIsRunning(false);
+        } catch(e) {
+          // ❌ SELL failed — keep bot running, keep position, retry next tick
+          log(`❌ SELL FAILED: ${e.message} — still holding position, will retry when price hits target again`, "error");
+          setBot(p => ({...p, status:"sell_failed"}));
+        } finally {
+          isSellingRef.current = false; // always release lock
+        }
+      } else {
+        log(`[SIM] SELL ${state.totalQty.toFixed(6)} ${base} @ $${nowPrice} | P&L: +$${pnlAmt}`, "success");
+        setLastSell({ price: nowPrice, pnl: pnlAmt, qty: state.totalQty.toFixed(6), ts: new Date().toLocaleTimeString() });
+        setBot({currentLevel:0,filledLevels:[],totalCost:0,totalQty:0,avgEntryPrice:0,tpPrice:0,status:"idle"});
+        setCascadeAnchor(null);
+        setCustomSellPrice("");
+        setArmedSellPrice("");
+        setIsRunning(false);
+      }
+      return;
+    }
+
+    const next = lvls[state.currentLevel];
+    if (!next) return;
+
+    if (nowPrice <= next.price) {
+      // ── Duplicate-order guard ──────────────────────────────────────────────
+      // If a BUY API call from a previous tick is still in-flight, skip this tick.
+      // Without this, a slow exchange response (>2s) causes the same level to be
+      // placed twice before the level counter advances.
+      if (isBuyingRef.current) { log(`⏳ BUY already in-flight for level ${next.level}, skipping tick`, "warn"); return; }
+
+      log(`📥 Level ${next.level} triggered — price $${nowPrice} ≤ target $${next.price}`, "buy");
+      if (!simMode) {
+        isBuyingRef.current = true;
+        try {
+          await EXCHANGES[exchange].placeOrder(creds.apiKey, creds.apiSecret, creds.passphrase, symbol, "BUY", next.qty.toFixed(6), next.price);
+          log(`✅ BUY confirmed by exchange: ${next.qty.toFixed(6)} ${base} @ $${next.price}`, "success");
+          setBot(prev => {
+            const tc  = next.totalCost;
+            const tq  = next.totalQty;
+            const avg = next.avgPrice;
+            const tp  = next.tpPrice;
+            return { ...prev, currentLevel:prev.currentLevel+1, filledLevels:[...prev.filledLevels,next.level], totalCost:tc, totalQty:tq, avgEntryPrice:avg, tpPrice:tp, status:"running" };
+          });
+        } catch(e) {
+          log(`❌ BUY failed: ${e.message} — level ${next.level} NOT advanced`, "error");
+          // Don't advance level — will retry next tick when price is still ≤ target
+        } finally {
+          isBuyingRef.current = false; // always release lock
+        }
+      } else {
+        log(`[SIM] BUY ${next.qty.toFixed(6)} ${base} @ $${next.price} ($${next.amount})`, "buy");
+        setBot(prev => {
+          const tc  = next.totalCost;
+          const tq  = next.totalQty;
+          const avg = next.avgPrice;
+          const tp  = next.tpPrice;
+          return { ...prev, currentLevel:prev.currentLevel+1, filledLevels:[...prev.filledLevels,next.level], totalCost:tc, totalQty:tq, avgEntryPrice:avg, tpPrice:tp, status:"running" };
+        });
+      }
+    }
+  }, [cfg, exchange, creds, symbol, base, simMode, priceMode, manualPrice, log]);
+
+  useEffect(() => {
+    if (isRunning) { intRef.current = setInterval(tick, 2000); }
+    else { clearInterval(intRef.current); }
+    return () => clearInterval(intRef.current);
+  }, [isRunning, tick]);
+
+  const addManualOrder = () => {
+    const amt = +manualOrderAmt;
+    if (!amt || amt <= 0) return;
+    const price = nowPrice;
+    if (!price) { log("No price available for manual order", "error"); return; }
+    const qty = amt / price;
+    const prev = botRef.current;
+    const tc = prev.totalCost + amt;
+    const tq = prev.totalQty  + qty;
+    const avg = tc / tq;
+    const tp  = avg * (1 + +cfg.tpPercent/100);
+    const lossVsEntry = cfg.entryPrice ? ((price - +cfg.entryPrice) / +cfg.entryPrice) * 100 : 0;
+    log(`✋ Manual order added: $${amt} → ${qty.toFixed(6)} ${base} @ $${price}`, "buy");
+    setManualEntries(p => [...p, { id:Date.now(), amount:amt, qty, price, type:'manual', cumCost:tc, cumQty:tq, cumAvg:avg, cumTp:tp, lossVsEntry }]);
+    setBot(p => ({ ...p, totalCost:tc, totalQty:tq, avgEntryPrice:avg, tpPrice:tp, status: p.status==='idle'?'running':p.status }));
+    setCascadeAnchor({ filledCount: prev.currentLevel, totalCost:tc, totalQty:tq, anchorPrice:avg });
+    setManualOrderAmt("");
+  };
+
+  const addLimitOrder = () => {
+    const amt = +manualOrderAmt;
+    const trigPrice = +manualOrderPrice;
+    if (!amt || amt <= 0 || !trigPrice || trigPrice <= 0) return;
+    const id = Date.now();
+    setLimitOrders(prev => [...prev, { id, amount:amt, triggerPrice:trigPrice, status:'pending' }]);
+    log(`⏳ Limit order set: $${amt} when price ≤ $${trigPrice}`, "info");
+    setManualOrderAmt("");
+    setManualOrderPrice("");
+  };
+
+  const cancelLimitOrder = (id) => {
+    setLimitOrders(prev => prev.map(o => o.id===id ? {...o, status:'cancelled'} : o));
+    log(`🚫 Limit order cancelled`, "warn");
+  };
+
+  // ── Recompute cumulative stats for all manual entries in chronological order ──
+  const recomputeEntries = (entries) => {
+    // Sort by id (insertion order) so chronological math stays right
+    const sorted = [...entries].sort((a,b) => a.id - b.id);
+    let runCost = 0, runQty = 0;
+    // Seed from bot systematic fills
+    const sysBot = botRef.current;
+    // We'll recalc purely from the entries themselves; bot systematic totals stay separate
+    // For the purpose of cumulative display we chain the entries on top of each other
+    // starting from zero manual contribution (the systematic part is tracked separately in bot)
+    // Reset: recalc each entry's qty from its price and cost, then chain cumulatives
+    return sorted.map(e => {
+      const cost  = e.amount;           // amount = $ spent
+      const price = e.price;
+      const qty   = cost / price;
+      runCost += cost;
+      runQty  += qty;
+      const avg = runCost / runQty;
+      const tp  = avg * (1 + +cfg.tpPercent / 100);
+      const lossVsEntry = cfg.entryPrice ? ((price - +cfg.entryPrice) / +cfg.entryPrice) * 100 : 0;
+      return { ...e, qty, cumCost: runCost, cumQty: runQty, cumAvg: avg, cumTp: tp, lossVsEntry };
+    });
+  };
+
+  const deleteEntry = (id) => {
+    setManualEntries(prev => {
+      const next = prev.filter(e => e.id !== id);
+      const recomputed = recomputeEntries(next);
+      // Update bot totals from last entry, falling back to systematic bot state
+      const last = recomputed[recomputed.length - 1];
+      if (last) {
+        const tc = last.cumCost, tq = last.cumQty, avg = last.cumAvg, tp = last.cumTp;
+        setBot(p => ({ ...p, totalCost: tc, totalQty: tq, avgEntryPrice: avg, tpPrice: tp }));
+        setCascadeAnchor(a => a ? { ...a, totalCost: tc, totalQty: tq, anchorPrice: avg } : a);
+      } else {
+        // All manual entries gone — reset to zero manual state
+        setBot(p => ({ ...p, totalCost: 0, totalQty: 0, avgEntryPrice: 0, tpPrice: 0 }));
+        setCascadeAnchor(null);
+      }
+      log(`🗑 Entry deleted and averages recalculated`, "warn");
+      return recomputed;
+    });
+  };
+
+  // Open edit modal — works for both manual entries (kind:'manual'|'limit') and auto levels (kind:'level')
+  const openEditEntry = (row) => {
+    setEditingEntry(row);
+    setEditFields({
+      level: row.level != null ? String(row.level) : '',
+      price: String(row.price),
+      cost:  String(row.kind === 'level' ? row.amount : row.amount)
+    });
+  };
+
+  const saveEditEntry = () => {
+    if (!editingEntry) return;
+    const newPrice = parseFloat(editFields.price);
+    const newCost  = parseFloat(editFields.cost);
+    if (!newPrice || newPrice <= 0 || !newCost || newCost <= 0) return;
+
+    if (editingEntry.kind === 'level') {
+      // Auto level — store override keyed by level index (level-1)
+      const idx = editingEntry.level - 1;
+      setLevelOverrides(prev => ({
+        ...prev,
+        [idx]: { price: newPrice, amount: newCost }
+      }));
+      log(`✏️ Level ${editingEntry.level} overridden — price $${newPrice}, amount $${newCost} — cascade recalculated`, "info");
+    } else {
+      // Manual/limit entry
+      setManualEntries(prev => {
+        const next = prev.map(e => e.id === editingEntry.id
+          ? { ...e, price: newPrice, amount: newCost }
+          : e
+        );
+        const recomputed = recomputeEntries(next);
+        const last = recomputed[recomputed.length - 1];
+        if (last) {
+          setBot(p => ({ ...p, totalCost: last.cumCost, totalQty: last.cumQty, avgEntryPrice: last.cumAvg, tpPrice: last.cumTp }));
+          setCascadeAnchor(a => a ? { ...a, totalCost: last.cumCost, totalQty: last.cumQty, anchorPrice: last.cumAvg } : a);
+        }
+        log(`✏️ Entry updated — price $${newPrice}, cost $${newCost} — averages recalculated`, "info");
+        return recomputed;
+      });
+    }
+    setEditingEntry(null);
+  };
+
+  // Reset a single auto-level override back to auto-calculated value
+  const resetLevelOverride = (levelIdx) => {
+    setLevelOverrides(prev => {
+      const next = {...prev};
+      delete next[levelIdx];
+      return next;
+    });
+    log(`↩️ Level ${levelIdx+1} reset to auto-calculated values`, "info");
+  };
+
+  const startBot = () => {
+    if (!cfg.entryPrice) { setError("Set entry price first."); return; }
+    setError("");
+    setBot({currentLevel:0,filledLevels:[],totalCost:0,totalQty:0,avgEntryPrice:0,tpPrice:0,status:"running"});
+    setCascadeAnchor(null);
+    // Note: levelOverrides are preserved on restart — user's manual adjustments persist
+    setIsRunning(true);
+    log(`🚀 Bot started | ${EXCHANGES[exchange].name} | ${symbol} | ${simMode?"SIMULATION":"⚠ LIVE"}`, "info");
+    log(`Levels:${cfg.maxLevels}  Mult:${cfg.multiplier}x  Drop:${cfg.dropPercent}%  TP:${cfg.tpPercent}%`, "info");
+  };
+
+  const stopBot = () => {
+    setIsRunning(false);
+    log("⛔ Bot stopped by user", "warn");
+    setBot(p=>({...p,status:"stopped"}));
+  };
+
+  const checkBalance = async () => {
+    if (!creds.apiKey || !creds.apiSecret) { setError("Enter API keys first."); return; }
+    try {
+      const b = await EXCHANGES[exchange].getBalance(creds.apiKey, creds.apiSecret, creds.passphrase, quote);
+      setBalance(b); setError("");
+    } catch(e) { setError("Balance error: "+e.message); }
+  };
+
+  const nowPrice = priceMode==="manual" ? +manualPrice : livePrice;
+  const pnl  = bot.totalQty>0 && nowPrice ? (nowPrice - bot.avgEntryPrice)*bot.totalQty : 0;
+  const pnlP = bot.avgEntryPrice>0 && nowPrice ? (nowPrice-bot.avgEntryPrice)/bot.avgEntryPrice*100 : 0;
+  const exC  = EXCHANGES[exchange].color;
+
+  // ── Shared styles ──
+  const btnBase = {cursor:"pointer",fontFamily:"inherit",fontSize:11,borderRadius:4,padding:"7px 12px",border:"1px solid var(--border)"};
+  const tabStyle = (k) => ({background:"transparent",border:"none",borderBottom:`2px solid ${tab===k?exC:"transparent"}`,padding:"11px 16px",color:tab===k?"var(--text-primary)":"var(--text-muted)",cursor:"pointer",fontFamily:"inherit",fontSize:12,fontWeight:tab===k?600:400});
+
+  return (
+    <div style={{minHeight:"100vh",display:"flex",flexDirection:"column",background:"var(--bg-page)",color:"var(--text-primary)",paddingTop:lastSell?"56px":0,transition:"padding-top 0.2s"}}>
+
+      {/* ── EDIT ENTRY MODAL ── */}
+      {editingEntry && (
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,0.75)",zIndex:1000,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <div style={{background:"var(--bg-panel)",border:"1px solid var(--c-blue-solid)",borderRadius:10,padding:24,width:360,boxShadow:"0 0 40px rgba(37,99,235,0.3)"}}>
+            <div style={{color: editingEntry&&editingEntry.kind==='level'?"var(--c-purple)":"var(--c-blue)",fontSize:11,letterSpacing:1,textTransform:"uppercase",marginBottom:16}}>{editingEntry&&editingEntry.kind==='level'?`✏️ Edit Level ${editingEntry.level}`:"✏️ Edit Entry"}</div>
+            {editingEntry && editingEntry.kind !== 'level' && (
+              <div style={{marginBottom:12}}>
+                <div style={{color:"var(--text-muted)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Level # (optional label)</div>
+                <input value={editFields.level} onChange={e=>setEditFields(f=>({...f,level:e.target.value}))}
+                  placeholder="e.g. 3"
+                  style={{width:"100%",background:"var(--bg-input)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12}} />
+              </div>
+            )}
+            {editingEntry && editingEntry.kind === 'level' && (
+              <div style={{background:"var(--bg-override)",border:"1px solid var(--c-purple-border)",borderRadius:5,padding:"7px 10px",marginBottom:12,fontSize:11,color:"var(--c-purple)"}}>
+                ✎ Overriding auto-calculated values. All levels below will cascade from this new price.
+                Future levels after this one will continue dropping {cfg.dropPercent}% from this overridden price.
+              </div>
+            )}
+            <div style={{marginBottom:12}}>
+              <div style={{color:"var(--text-muted)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>{editingEntry&&editingEntry.kind==='level'?'Buy Trigger Price ($)':"Price ($) — fill / execution price"}</div>
+              <input value={editFields.price} onChange={e=>setEditFields(f=>({...f,price:e.target.value}))}
+                placeholder="e.g. 64500"
+                style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--c-blue-solid)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12}} />
+            </div>
+            <div style={{marginBottom:16}}>
+              <div style={{color:"var(--text-muted)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>{editingEntry&&editingEntry.kind==='level'?'Order Amount ($)':"Cost / Amount spent ($)"}</div>
+              <input value={editFields.cost} onChange={e=>setEditFields(f=>({...f,cost:e.target.value}))}
+                placeholder="e.g. 50"
+                style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--c-amber)",borderRadius:4,padding:"7px 10px",color:"var(--c-amber)",fontSize:12}} />
+            </div>
+            {/* Live preview */}
+            {parseFloat(editFields.price) > 0 && parseFloat(editFields.cost) > 0 && (
+              <div style={{background:"var(--bg-sidebar)",border:"1px solid var(--c-blue-soft)",borderRadius:6,padding:"9px 12px",marginBottom:14,fontSize:11}}>
+                <span style={{color:"var(--text-muted)"}}>Qty: </span>
+                <strong style={{color:"var(--text-primary)"}}>{(parseFloat(editFields.cost)/parseFloat(editFields.price)).toFixed(6)}</strong>
+                <span style={{color:"var(--text-ghost)"}}> units  •  </span>
+                <span style={{color:"var(--text-muted)"}}>P @ </span>
+                <strong style={{color:"var(--c-green)"}}>${parseFloat(editFields.price).toLocaleString(undefined,{maximumFractionDigits:4})}</strong>
+              </div>
+            )}
+            <div style={{display:"flex",gap:10}}>
+              <button onClick={saveEditEntry}
+                style={{flex:1,cursor:"pointer",fontFamily:"inherit",fontSize:12,borderRadius:5,padding:"9px 0",border:"1px solid var(--c-blue-solid)",background:"#1d4ed8",color:"var(--c-blue)",fontWeight:700}}>
+                ✅ Save & Recalculate
+              </button>
+              <button onClick={()=>setEditingEntry(null)}
+                style={{flex:1,cursor:"pointer",fontFamily:"inherit",fontSize:12,borderRadius:5,padding:"9px 0",border:"1px solid var(--text-ghost)",background:"transparent",color:"var(--text-muted)"}}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── SOLD BANNER ── */}
+      {lastSell && (
+        <div style={{position:"fixed",top:0,left:0,right:0,zIndex:2000,background:"linear-gradient(90deg,#052e16,#14532d,#052e16)",borderBottom:"2px solid var(--c-green)",padding:"10px 20px",display:"flex",alignItems:"center",justifyContent:"space-between",boxShadow:"0 0 30px rgba(0,255,135,0.25)"}}>
+          <div style={{display:"flex",alignItems:"center",gap:14}}>
+            <span style={{fontSize:18}}>✅</span>
+            <div>
+              <div style={{color:"var(--c-green)",fontWeight:700,fontSize:13,letterSpacing:0.5}}>SOLD — Position Closed</div>
+              <div style={{color:"var(--c-green-soft)",fontSize:11,marginTop:2}}>
+                {lastSell.qty} {base} @ <strong>${(+lastSell.price).toLocaleString(undefined,{maximumFractionDigits:4})}</strong>
+                &nbsp;·&nbsp;P&L: <strong style={{color:"var(--c-green)"}}>+${lastSell.pnl}</strong>
+                &nbsp;·&nbsp;<span style={{color:"var(--text-muted)"}}>{lastSell.ts}</span>
+              </div>
+            </div>
+          </div>
+          <button onClick={()=>setLastSell(null)} style={{background:"transparent",border:"1px solid var(--c-green-border)",color:"var(--c-green-soft)",borderRadius:4,padding:"4px 10px",cursor:"pointer",fontFamily:"inherit",fontSize:11}}>Dismiss</button>
+        </div>
+      )}
+
+      {/* ── HEADER ── */}
+      <div style={{background:"var(--bg-panel)",borderBottom:"1px solid var(--border)",padding:"10px 18px",display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0}}>
+        <div style={{display:"flex",alignItems:"center",gap:12}}>
+          <div className={isRunning?"blink":""} style={{width:8,height:8,borderRadius:"50%",background:isRunning?"var(--c-green)":"var(--text-ghost)",boxShadow:isRunning?"0 0 8px var(--c-green)":"none"}} />
+          <span style={{color:"var(--text-muted)",fontSize:10,letterSpacing:2,textTransform:"uppercase"}}>Martingale Bot</span>
+          <span style={{color:exC,fontWeight:700}}>{EXCHANGES[exchange].name}</span>
+          <span style={{color:"var(--text-ghost)"}}>|</span>
+          <span style={{color:"var(--text-primary)",fontWeight:600}}>{symbol}</span>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:14}}>
+          {nowPrice && <span style={{color:"var(--c-green)",fontSize:15,fontWeight:700}}>${nowPrice.toLocaleString()}</span>}
+          <span style={{fontSize:10,padding:"2px 8px",borderRadius:4,background:simMode?"var(--c-blue-soft)":"var(--bg-stop-active)",color:simMode?"var(--c-blue)":"var(--c-red)",border:`1px solid ${simMode?"var(--c-blue-solid)":"var(--c-red-solid)"}`}}>
+            {simMode?"SIM":"LIVE"}
+          </span>
+          <button onClick={toggleTheme}
+            style={{cursor:"pointer",fontFamily:"inherit",fontSize:12,borderRadius:6,padding:"5px 11px",border:`1px solid var(--border)`,background:"var(--bg-card)",color:"var(--text-secondary)",lineHeight:1}}>
+            {theme==="dark" ? "☀️ Light" : "🌙 Dark"}
+          </button>
+        </div>
+      </div>
+
+      <div style={{display:"flex",flex:1,overflow:"hidden"}}>
+
+        {/* ── LEFT SIDEBAR ── */}
+        <div style={{width:240,background:"var(--bg-sidebar)",borderRight:"1px solid var(--border)",padding:14,overflowY:"auto",flexShrink:0}}>
+
+          {/* Exchange */}
+          <SectionTitle>Exchange</SectionTitle>
+          <div style={{marginBottom:18}}>
+            {Object.entries(EXCHANGES).map(([k,ex])=>(
+              <button key={k} onClick={()=>setExchange(k)}
+                style={{...btnBase,width:"100%",marginBottom:5,textAlign:"left",background:exchange===k?"var(--bg-row-alt)":"transparent",borderColor:exchange===k?ex.color:"var(--border)",color:exchange===k?ex.color:"var(--text-muted)",fontWeight:exchange===k?700:400}}>
+                {ex.name}
+              </button>
+            ))}
+          </div>
+
+          {/* API Keys */}
+          <SectionTitle>API Credentials</SectionTitle>
+          <Input label="API Key" type="password" value={creds.apiKey} onChange={e=>setCreds(c=>({...c,apiKey:e.target.value}))} placeholder="Paste API key" />
+          <Input label="Secret Key" type="password" value={creds.apiSecret} onChange={e=>setCreds(c=>({...c,apiSecret:e.target.value}))} placeholder="Paste secret" />
+          {exchange==="bitget" && <Input label="Passphrase" type="password" value={creds.passphrase} onChange={e=>setCreds(c=>({...c,passphrase:e.target.value}))} placeholder="Bitget passphrase" />}
+          <button onClick={checkBalance} style={{...btnBase,width:"100%",marginBottom:8,background:"var(--bg-row-alt)",borderColor:"var(--border2)",color:"var(--text-secondary)"}}>
+            Check Balance
+          </button>
+          {balance!==null && <div style={{color:"var(--c-green)",fontSize:11,marginBottom:14}}>💰 {balance} {quote}</div>}
+
+          {/* Pair */}
+          <SectionTitle>Trading Pair</SectionTitle>
+          <div style={{display:"flex",gap:6,marginBottom:18}}>
+            <input value={base} onChange={e=>{setBase(e.target.value.toUpperCase())}}
+              style={{flex:1,background:"var(--bg-page)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 8px",color:"var(--text-primary)",fontSize:12}} />
+            <input value={quote} onChange={e=>{setQuote(e.target.value.toUpperCase())}}
+              style={{flex:1,background:"var(--bg-page)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 8px",color:"var(--text-primary)",fontSize:12}} />
+          </div>
+
+          {/* Mode */}
+          <SectionTitle>Trading Mode</SectionTitle>
+          <div style={{display:"flex",gap:6,marginBottom:18}}>
+            <button onClick={()=>setSimMode(true)} style={{...btnBase,flex:1,background:simMode?"var(--c-blue-soft)":"transparent",borderColor:simMode?"var(--c-blue-solid)":"var(--border)",color:simMode?"var(--c-blue)":"var(--text-muted)"}}>Simulate</button>
+            <button onClick={()=>setSimMode(false)} style={{...btnBase,flex:1,background:!simMode?"var(--bg-stop-active)":"transparent",borderColor:!simMode?"var(--c-red-solid)":"var(--border)",color:!simMode?"var(--c-red)":"var(--text-muted)"}}>⚠ Live</button>
+          </div>
+
+          {/* Price source */}
+          <SectionTitle>Price Source</SectionTitle>
+          <div style={{display:"flex",gap:6,marginBottom:8}}>
+            <button onClick={()=>setPriceMode("live")} style={{...btnBase,flex:1,background:priceMode==="live"?"var(--bg-row-alt)":"transparent",borderColor:priceMode==="live"?"var(--c-green)":"var(--border)",color:priceMode==="live"?"var(--c-green)":"var(--text-muted)"}}>Live</button>
+            <button onClick={()=>setPriceMode("manual")} style={{...btnBase,flex:1,background:priceMode==="manual"?"var(--bg-row-alt)":"transparent",borderColor:priceMode==="manual"?"var(--c-amber)":"var(--border)",color:priceMode==="manual"?"var(--c-amber)":"var(--text-muted)"}}>Manual</button>
+          </div>
+          {priceMode==="manual" && (
+            <input value={manualPrice} onChange={e=>setManualPrice(e.target.value)} placeholder="Enter price"
+              style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--c-amber)",borderRadius:4,padding:"7px 8px",color:"var(--c-amber)",fontSize:12,marginBottom:8}} />
+          )}
+        </div>
+
+        {/* ── MAIN AREA ── */}
+        <div style={{flex:1,display:"flex",flexDirection:"column",overflow:"hidden"}}>
+
+          {/* Tabs */}
+          <div style={{borderBottom:"1px solid var(--border)",display:"flex",padding:"0 18px",flexShrink:0}}>
+            {[["config","Strategy"],["levels","Levels & P&L"],["monitor","Monitor"],["logs","Logs"]].map(([k,l])=>(
+              <button key={k} onClick={()=>setTab(k)} style={tabStyle(k)}>{l}</button>
+            ))}
+          </div>
+
+          <div style={{flex:1,overflowY:"auto",padding:18}}>
+
+            {/* ═══ CONFIG TAB ═══ */}
+            {tab==="config" && (
+              <div>
+                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:16,marginBottom:16}}>
+
+                  {/* Martingale params */}
+                  <Card>
+                    <SectionTitle>Martingale Parameters</SectionTitle>
+                    <Input label="Base Order Amount ($)" value={cfg.baseAmount} onChange={e=>setC("baseAmount",e.target.value)} placeholder="10" />
+                    <Input label="Multiplier (each level)" value={cfg.multiplier} onChange={e=>setC("multiplier",e.target.value)} placeholder="2" />
+                    <Input label="Max Levels" value={cfg.maxLevels} onChange={e=>setC("maxLevels",e.target.value)} placeholder="5" />
+                    <Input label="Take Profit %" value={cfg.tpPercent} onChange={e=>setC("tpPercent",e.target.value)} placeholder="1.5" />
+                  </Card>
+
+                  {/* Trigger params */}
+                  <Card>
+                    <SectionTitle>Buy Trigger</SectionTitle>
+                    <div style={{marginBottom:12}}>
+                      <div style={{color:"var(--text-muted)",fontSize:10,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>Mode</div>
+                      <div style={{display:"flex",gap:8}}>
+                        {[["auto","Auto (% Drop)"],["manual","Set Each Price"]].map(([v,l])=>(
+                          <button key={v} onClick={()=>setC("triggerMode",v)}
+                            style={{...btnBase,flex:1,background:cfg.triggerMode===v?"var(--bg-row-alt)":"transparent",borderColor:cfg.triggerMode===v?exC:"var(--border)",color:cfg.triggerMode===v?"var(--text-primary)":"var(--text-muted)"}}>
+                            {l}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{marginBottom:12}}>
+                      <div style={{color:"var(--text-muted)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Entry Price ({quote})</div>
+                      <div style={{display:"flex",gap:8}}>
+                        <input value={cfg.entryPrice} onChange={e=>setC("entryPrice",e.target.value)} placeholder={livePrice||"e.g. 65000"}
+                          style={{flex:1,background:"var(--bg-page)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12}} />
+                        {livePrice && <button onClick={()=>setC("entryPrice",livePrice.toString())}
+                          style={{...btnBase,background:"var(--bg-row-alt)",borderColor:"var(--border2)",color:"var(--c-green)",whiteSpace:"nowrap",fontSize:10}}>Use Live</button>}
+                      </div>
+                    </div>
+
+                    {cfg.triggerMode==="auto" && <Input label="Price Drop % per Level" value={cfg.dropPercent} onChange={e=>setC("dropPercent",e.target.value)} placeholder="2" />}
+
+                    {cfg.triggerMode==="manual" && cfg.entryPrice && levels.length>0 && (
+                      <div style={{marginTop:4}}>
+                        <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:8,textTransform:"uppercase",letterSpacing:0.5}}>
+                          Edit Level Prices &amp; Amounts — auto-calculated, adjust freely
+                        </div>
+                        <div style={{display:"grid",gridTemplateColumns:"28px 1fr 1fr 80px",gap:4,marginBottom:4}}>
+                          {["#","Buy Price ($)","Amount ($)",""].map(h=>(
+                            <div key={h} style={{color:"var(--text-ghost)",fontSize:9,textTransform:"uppercase",letterSpacing:0.5,padding:"2px 4px"}}>{h}</div>
+                          ))}
+                        </div>
+                        {levels.map((l,i)=>{
+                          const ov = levelOverrides[i]||{};
+                          const priceVal  = ov.price  != null ? String(ov.price)  : String(l.price);
+                          const amountVal = ov.amount != null ? String(ov.amount) : String(l.amount);
+                          const isOv = !!(ov.price || ov.amount);
+                          return (
+                            <div key={i} style={{display:"grid",gridTemplateColumns:"28px 1fr 1fr 80px",gap:4,marginBottom:4,alignItems:"center",padding:"5px 6px",borderRadius:5,background:isOv?"var(--bg-override)":"var(--bg-sidebar)",border:`1px solid ${isOv?"var(--c-purple-border)":"var(--border)"}`}}>
+                              <div style={{color:isOv?"var(--c-purple-soft)":"var(--text-faint)",fontSize:11,fontWeight:700,textAlign:"center"}}>{l.level}</div>
+                              <input
+                                value={priceVal}
+                                onChange={e=>setLevelOverrides(p=>({...p,[i]:{...(p[i]||{}),price:e.target.value}}))}
+                                style={{background:"var(--bg-page)",border:`1px solid ${isOv?"var(--c-purple-solid)":"var(--border)"}`,borderRadius:3,padding:"5px 7px",color:isOv?"var(--c-purple-soft)":"var(--text-primary)",fontSize:11,width:"100%"}}
+                              />
+                              <input
+                                value={amountVal}
+                                onChange={e=>setLevelOverrides(p=>({...p,[i]:{...(p[i]||{}),amount:e.target.value}}))}
+                                style={{background:"var(--bg-page)",border:`1px solid ${isOv?"var(--c-purple-solid)":"var(--c-amber)"}`,borderRadius:3,padding:"5px 7px",color:isOv?"var(--c-purple-soft)":"var(--c-amber)",fontSize:11,width:"100%"}}
+                              />
+                              {isOv
+                                ? <button onClick={()=>resetLevelOverride(i)} style={{cursor:"pointer",fontFamily:"inherit",fontSize:9,borderRadius:3,padding:"4px 5px",border:"1px solid var(--c-purple-border)",background:"transparent",color:"var(--c-purple)",whiteSpace:"nowrap"}}>↩ Reset</button>
+                                : <div style={{color:"var(--text-ghost)",fontSize:9,textAlign:"center",padding:"4px 0"}}>auto</div>
+                              }
+                            </div>
+                          );
+                        })}
+                        <div style={{marginTop:6,padding:"6px 10px",borderRadius:5,background:"var(--bg-muted)",border:"1px solid var(--border)",fontSize:10,color:"var(--text-muted)"}}>
+                          ✏️ Changes here apply immediately — levels recalculate as you type. Hit Start when ready.
+                        </div>
+                      </div>
+                    )}
+
+                    {cfg.triggerMode==="manual" && (!cfg.entryPrice || levels.length===0) && (
+                      <div style={{marginTop:8,padding:"8px 10px",borderRadius:5,background:"var(--bg-muted)",border:"1px solid var(--border)",fontSize:11,color:"var(--text-muted)"}}>
+                        Set an entry price above to populate the level editor.
+                      </div>
+                    )}
+
+                    {/* Summary */}
+                    {levels.length>0 && (()=>{
+                      const last = levels[levels.length-1];
+                      // profit if user types a sell price
+                      const profitAtTP = targetPrice && +targetPrice
+                        ? { val: ((+targetPrice - last.avgPrice) * last.totalQty).toFixed(2),
+                            pct: (((+targetPrice - last.avgPrice) / last.avgPrice) * 100).toFixed(2),
+                            pos: +targetPrice >= last.avgPrice }
+                        : null;
+                      // price needed if user types a desired profit
+                      const priceForProfit = targetProfit && +targetProfit && last.totalQty > 0
+                        ? (last.avgPrice + (+targetProfit / last.totalQty)).toFixed(4)
+                        : null;
+                      return (
+                        <div style={{background:"var(--bg-muted)",border:"1px solid var(--border)",borderRadius:6,padding:12,marginTop:4}}>
+                          <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:8,textTransform:"uppercase"}}>Quick Summary</div>
+                          {[
+                            ["Capital Needed", `$${last.totalCost.toFixed(2)}`],
+                            ["Lowest Buy",     `$${last.price.toLocaleString()}`],
+                            ["Avg at Max Lvl", `$${last.avgPrice.toLocaleString()}`],
+                            ["TP at Max Lvl",  `$${last.tpPrice.toLocaleString()}`],
+                          ].map(([k,v])=>(
+                            <div key={k} style={{display:"flex",justifyContent:"space-between",marginBottom:4}}>
+                              <span style={{color:"var(--text-muted)",fontSize:11}}>{k}</span>
+                              <span style={{color:"var(--text-primary)",fontSize:11,fontWeight:600}}>{v}</span>
+                            </div>
+                          ))}
+
+                          <div style={{borderTop:"1px solid var(--border)",marginTop:10,paddingTop:10}}>
+                            <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:7,textTransform:"uppercase"}}>If I sell at price…</div>
+                            <input value={targetPrice} onChange={e=>setTargetPrice(e.target.value)}
+                              placeholder={`Enter sell price (${quote})`}
+                              style={{width:"100%",background:"var(--bg-sidebar)",border:"1px solid var(--border2)",borderRadius:4,padding:"6px 9px",color:"var(--text-primary)",fontSize:12,marginBottom:6}} />
+                            {profitAtTP && (
+                              <div style={{padding:"5px 9px",borderRadius:4,background:profitAtTP.pos?"var(--bg-sell)":"var(--bg-loss)",border:`1px solid ${profitAtTP.pos?"var(--c-green-border)":"var(--c-red-border)"}`,fontSize:11}}>
+                                <span style={{color:"var(--text-muted)"}}>Profit: </span>
+                                <span style={{color:profitAtTP.pos?"var(--c-green)":"var(--c-red)",fontWeight:700}}>
+                                  {profitAtTP.pos?"+":""}{profitAtTP.val} {quote}
+                                </span>
+                                <span style={{color:"var(--text-faint)"}}> ({profitAtTP.pos?"+":""}{profitAtTP.pct}%)</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{marginTop:10}}>
+                            <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:7,textTransform:"uppercase"}}>I want profit of ($)…</div>
+                            <input value={targetProfit} onChange={e=>setTargetProfit(e.target.value)}
+                              placeholder="Enter desired profit in $"
+                              style={{width:"100%",background:"var(--bg-sidebar)",border:"1px solid var(--border2)",borderRadius:4,padding:"6px 9px",color:"var(--text-primary)",fontSize:12,marginBottom:6}} />
+                            {priceForProfit && (
+                              <div style={{padding:"5px 9px",borderRadius:4,background:"var(--bg-sidebar)",border:"1px solid var(--c-blue-soft)",fontSize:11}}>
+                                <span style={{color:"var(--text-muted)"}}>Sell at: </span>
+                                <span style={{color:"var(--c-blue)",fontWeight:700}}>${priceForProfit}</span>
+                                <span style={{color:"var(--text-faint)"}}> to make ${targetProfit}</span>
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    })()}
+                  </Card>
+                </div>
+
+                {error && <div style={{background:"var(--bg-loss)",border:"1px solid var(--c-red-solid)",borderRadius:6,padding:"10px 14px",color:"var(--c-red)",fontSize:12,marginBottom:14}}>{error}</div>}
+
+                <button onClick={isRunning?stopBot:startBot} style={{
+                  width:"100%",background:isRunning?"var(--bg-stop-active)":(simMode?"var(--bg-filled)":"var(--bg-live-idle)"),
+                  border:`2px solid ${isRunning?"var(--c-red-solid)":(simMode?"var(--c-green)":"var(--c-red)")}`,
+                  borderRadius:8,padding:14,color:isRunning?"var(--c-red)":(simMode?"var(--c-green)":"var(--c-red)"),
+                  cursor:"pointer",fontFamily:"inherit",fontSize:14,fontWeight:700,letterSpacing:1
+                }}>
+                  {isRunning ? "⛔  STOP BOT" : (simMode ? "▶  START SIMULATION" : "⚠  START LIVE TRADING")}
+                </button>
+              </div>
+            )}
+
+            {/* ═══ LEVELS TAB ═══ */}
+            {tab==="levels" && (
+              <div>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
+                  <div style={{color:"var(--text-secondary)",fontSize:10,letterSpacing:1,textTransform:"uppercase"}}>Level Grid with P&amp;L Breakdown</div>
+                  {Object.keys(levelOverrides).length > 0 && (
+                    <button onClick={()=>setLevelOverrides({})}
+                      style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:4,padding:"4px 10px",border:"1px solid var(--c-purple-border)",background:"var(--bg-override)",color:"var(--c-purple)"}}>
+                      ↩ Reset All Overrides ({Object.keys(levelOverrides).length})
+                    </button>
+                  )}
+                </div>
+                {levels.length===0
+                  ? <div style={{color:"var(--text-faint)",textAlign:"center",padding:40}}>Set entry price in Strategy tab</div>
+                  : <div>
+                      {/* ── Row 1: Full-cycle summary ── */}
+                      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:10,marginBottom:10}}>
+                        {[
+                          {label:"Capital at Max Levels", val:`$${levels[levels.length-1].totalCost.toFixed(2)}`,       color:"var(--c-amber)"},
+                          {label:"Lowest Buy Price",      val:`$${levels[levels.length-1].price.toLocaleString()}`,      color:"var(--c-red)"},
+                          {label:"Max Loss vs Entry",     val:`${levels[levels.length-1].lossVsEntry.toFixed(2)}%`,     color:"var(--c-red)"},
+                          {label:"Profit if TP Hits",     val:`+$${levels[levels.length-1].profitAtTP.toFixed(2)}`,     color:"var(--c-green)"},
+                        ].map(({label,val,color})=>(
+                          <Card key={label} style={{padding:12}}>
+                            <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:6,textTransform:"uppercase"}}>{label}</div>
+                            <div style={{color,fontWeight:700,fontSize:15}}>{val}</div>
+                          </Card>
+                        ))}
+                      </div>
+
+                      {/* ── Row 2: Last filled snapshot + % to next + quick avg adjuster ── */}
+                      {(() => {
+                        const lastFilledIdx = bot.filledLevels.length > 0 ? bot.currentLevel - 1 : null;
+                        const L = lastFilledIdx != null ? levels[lastFilledIdx] : null;
+                        const nextLvl = levels[bot.currentLevel] || null;
+                        const pctToNext = nextLvl && nowPrice ? ((nowPrice - nextLvl.price) / nowPrice * 100) : null;
+
+                        // Avg adjuster: uses live bot state (real fills, incl. manual/overrides)
+                        const curAvg  = bot.avgEntryPrice > 0 ? bot.avgEntryPrice : null;
+                        const curCost = bot.totalCost     > 0 ? bot.totalCost     : null;
+                        const tgtAvg  = parseFloat(lvlQuickTargetAvg);
+                        const curMkt  = nowPrice;
+                        let adjResult = null;
+                        if (curAvg && curCost && tgtAvg > 0 && curMkt) {
+                          if (tgtAvg >= curAvg) { adjResult = { noAction: true }; }
+                          else {
+                            const currentQty  = curCost / curAvg;
+                            const requiredQty = (tgtAvg * currentQty - curCost) / (curMkt - tgtAvg);
+                            adjResult = requiredQty > 0
+                              ? { invest: (requiredQty * curMkt).toFixed(2), toAvg: tgtAvg.toFixed(4) }
+                              : { noAction: true };
+                          }
+                        }
+
+                        const dash = <span style={{color:"var(--text-ghost)"}}>—</span>;
+                        const cell = (label, val, color, wide=false) => (
+                          <Card key={label} style={{padding:"8px 10px",minWidth:0}}>
+                            <div style={{color:"var(--text-ghost)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5,marginBottom:4,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{label}</div>
+                            <div style={{color,fontWeight:700,fontSize:wide?15:14,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{val}</div>
+                          </Card>
+                        );
+
+                        return (
+                          <div style={{display:"grid",gridTemplateColumns:"auto repeat(5,minmax(0,1fr)) minmax(60px,auto) minmax(160px,2fr)",gap:6,marginBottom:12,alignItems:"stretch"}}>
+
+                            {/* Label chip */}
+                            <div style={{display:"flex",alignItems:"center",background:"var(--bg-filled)",border:"1px solid var(--c-green-border2)",borderRadius:8,padding:"6px 10px",whiteSpace:"nowrap"}}>
+                              <span style={{color:"var(--c-green-soft)",fontSize:10,fontWeight:700,letterSpacing:0.5}}>
+                                {L ? `✅ L${L.level}` : "✅ —"}
+                              </span>
+                            </div>
+
+                            {cell("Order Size",    L ? `$${L.amount.toFixed(2)}`                                              : dash, "var(--c-amber)")}
+                            {cell("Total Invested",bot.totalCost > 0 ? `$${bot.totalCost.toFixed(2)}` : dash, "var(--c-amber)")}
+                            {cell("Avg Entry",     bot.avgEntryPrice > 0 ? `$${bot.avgEntryPrice.toLocaleString(undefined,{maximumFractionDigits:4})}` : dash, "var(--c-blue)")}
+                            {cell("TP Now",        bot.tpPrice > 0 ? `$${bot.tpPrice.toLocaleString(undefined,{maximumFractionDigits:4})}` : dash, "var(--c-green)")}
+                            {cell("Profit at TP",  bot.tpPrice > 0 && bot.totalQty > 0 ? `+$${((bot.tpPrice - bot.avgEntryPrice) * bot.totalQty).toFixed(2)}` : dash, "var(--c-green2)")}
+
+                            {/* % to next trigger */}
+                            <Card style={{padding:"8px 10px",minWidth:0,background: pctToNext!=null&&pctToNext<=1?"var(--bg-stop-active)":pctToNext!=null&&pctToNext<=3?"var(--bg-next)":"var(--bg-panel)",border:`1px solid ${pctToNext!=null&&pctToNext<=1?"var(--c-red-solid)":pctToNext!=null&&pctToNext<=3?"var(--c-amber)":"var(--border)"}`}}>
+                              <div style={{color:"var(--text-ghost)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5,marginBottom:4,whiteSpace:"nowrap"}}>Next Trigger</div>
+                              <div style={{fontWeight:700,fontSize:14,whiteSpace:"nowrap",color: pctToNext==null?"var(--text-ghost)":pctToNext<=1?"var(--c-red)":pctToNext<=3?"var(--c-amber)":"var(--text-secondary)"}}>
+                                {pctToNext!=null ? `${pctToNext.toFixed(2)}%` : "—"}
+                              </div>
+                            </Card>
+
+                            {/* Quick avg adjuster */}
+                            <Card style={{padding:"10px 12px",minWidth:0,border:"1px solid var(--c-blue-soft)"}}>
+                              <div style={{color:"var(--c-blue)",fontSize:11,textTransform:"uppercase",letterSpacing:0.5,marginBottom:6,whiteSpace:"nowrap",fontWeight:700}}>🎯 Target Avg</div>
+                              <input
+                                value={lvlQuickTargetAvg}
+                                onChange={e=>setLvlQuickTargetAvg(e.target.value)}
+                                placeholder="price…"
+                                style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--c-blue-solid)",borderRadius:3,padding:"4px 8px",color:"var(--text-primary)",fontSize:13,marginBottom: adjResult?4:0}}
+                              />
+                              {adjResult && !adjResult.noAction && (
+                                <div style={{fontSize:11,color:"var(--c-green)",fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>
+                                  ${adjResult.invest} → <span style={{color:"var(--c-blue)"}}>${adjResult.toAvg}</span>
+                                </div>
+                              )}
+                              {adjResult && adjResult.noAction && (
+                                <div style={{fontSize:11,color:"var(--text-muted)"}}>✅ At target</div>
+                              )}
+                              {!adjResult && !lvlQuickTargetAvg && (
+                                <div style={{fontSize:10,color:"var(--text-ghost)",fontStyle:"italic"}}>type price</div>
+                              )}
+                            </Card>
+
+                          </div>
+                        );
+                      })()}
+
+                      <div style={{overflowX:"auto"}}>
+                        <table style={{width:"100%",borderCollapse:"collapse",fontSize:12}}>
+                          <thead>
+                            <tr style={{borderBottom:"1px solid var(--border)"}}>
+                              {["#","Buy Price","Order ($)","Total Cost","Qty","Avg Entry","TP Price","Loss vs Entry","Profit at TP","Status","Actions"].map(h=>(
+                                <th key={h} style={{padding:"8px 12px",textAlign:"right",color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5}}>{h}</th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {(() => {
+                              // Merge systematic levels with manual/limit fills and sort by
+                              // price descending — this places each manual buy in its real
+                              // position in the ladder (e.g. between level 3 and level 4 if
+                              // its price falls between theirs) instead of dumping all manual
+                              // entries at the bottom regardless of where they executed.
+                              const rows = [
+                                ...levels.map((l,i)=>({ ...l, kind:'level', key:`lvl-${i}`, idx:i })),
+                                ...manualEntries.map(e=>({ ...e, kind:e.type, key:`me-${e.id}` }))
+                              ].sort((a,b)=> b.price - a.price);
+
+                              return rows.map(row => {
+                                if (row.kind === 'level') {
+                                  const l = row;
+                                  const filled = bot.filledLevels.includes(l.level);
+                                  const isNext = bot.currentLevel===l.idx && isRunning;
+                                  return (
+                                    <tr key={row.key} style={{borderBottom:"1px solid var(--border)",background:filled?"var(--bg-filled)":isNext?"var(--bg-next)":l.isOverridden?"var(--bg-override)":"transparent",borderLeft:l.isOverridden?"3px solid var(--c-purple-solid)":"none"}}>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:filled?"var(--c-green)":isNext?"var(--c-amber)":"var(--text-muted)",fontWeight:700}}>
+                                        {l.level}{filled?" ✓":isNext?" ◀":""}
+                                        {l.isOverridden && <span style={{fontSize:9,color:"var(--c-purple-solid)",marginLeft:4}}>✎</span>}
+                                      </td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:l.isOverridden?"var(--c-purple-soft)":"var(--text-primary)",fontWeight:600}}>${l.price.toLocaleString()}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:l.isOverridden?"var(--c-purple-soft)":"var(--c-blue)"}}>${l.amount}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-secondary)"}}>${l.totalCost.toFixed(2)}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-primary)"}}>{l.qty}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-primary)"}}>${l.avgPrice.toLocaleString()}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:"var(--c-green)"}}>${l.tpPrice.toLocaleString()}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:l.lossVsEntry<0?"var(--c-red)":"var(--text-secondary)"}}>{l.lossVsEntry<0?l.lossVsEntry+"% 📉":"—"}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right",color:"var(--c-green)"}}>+${l.profitAtTP}</td>
+                                      <td style={{padding:"9px 12px",textAlign:"right"}}>
+                                        <span style={{fontSize:10,padding:"2px 7px",borderRadius:3,background:filled?"var(--bg-filled)":"var(--bg-muted)",color:filled?"var(--c-green)":"var(--text-faint)"}}>{filled?"FILLED":"WAITING"}</span>
+                                      </td>
+                                      <td style={{padding:"9px 12px",textAlign:"right"}}>
+                                        <div style={{display:"flex",gap:4,justifyContent:"flex-end"}}>
+                                          <button onClick={()=>openEditEntry({...l, kind:'level', idx:l.level-1})}
+                                            style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:3,padding:"3px 7px",border:"1px solid var(--c-blue-solid)",background:"var(--bg-limit)",color:"var(--c-blue)",fontWeight:600}}>
+                                            ✏️
+                                          </button>
+                                          {l.isOverridden && (
+                                            <button onClick={()=>resetLevelOverride(l.level-1)}
+                                              title="Reset to auto"
+                                              style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:3,padding:"3px 7px",border:"1px solid var(--c-purple-border)",background:"var(--bg-override)",color:"var(--c-purple)",fontWeight:600}}>
+                                              ↩
+                                            </button>
+                                          )}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  );
+                                }
+                                const e = row;
+                                const hasCum = e.cumCost!=null;
+                                const profitAtTP = hasCum ? (e.cumTp - e.cumAvg) * e.cumQty : null;
+                                return (
+                                  <tr key={row.key} style={{borderBottom:"1px solid var(--border)",background:"var(--bg-row-alt)",borderLeft:"3px solid var(--c-blue-solid)"}}>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--c-blue)",fontWeight:700}}>
+                                      {e.type==='limit'?'⏳':'✋'}
+                                    </td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-primary)",fontWeight:600}}>${e.price.toLocaleString(undefined,{maximumFractionDigits:4})}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--c-blue)"}}>${e.amount.toFixed(2)}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-secondary)"}}>{hasCum?`$${e.cumCost.toFixed(2)}`:"—"}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-primary)"}}>{e.qty.toFixed(6)}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--text-primary)"}}>{hasCum?`$${e.cumAvg.toLocaleString(undefined,{maximumFractionDigits:4})}`:"—"}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--c-green)"}}>{hasCum?`$${e.cumTp.toLocaleString(undefined,{maximumFractionDigits:4})}`:"—"}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:e.lossVsEntry<0?"var(--c-red)":"var(--text-secondary)"}}>{e.lossVsEntry!=null&&e.lossVsEntry<0?e.lossVsEntry.toFixed(2)+"% 📉":"—"}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right",color:"var(--c-green)"}}>{hasCum?`+$${profitAtTP.toFixed(2)}`:"—"}</td>
+                                    <td style={{padding:"9px 12px",textAlign:"right"}}>
+                                      <span style={{fontSize:10,padding:"2px 7px",borderRadius:3,background:"var(--bg-limit)",color:"var(--c-blue)",border:"1px solid var(--c-blue-soft)"}}>
+                                        {e.type==='limit'?'LIMIT':'MANUAL'}
+                                      </span>
+                                    </td>
+                                    <td style={{padding:"9px 12px",textAlign:"right"}}>
+                                      <div style={{display:"flex",gap:5,justifyContent:"flex-end"}}>
+                                        <button onClick={()=>openEditEntry(e)}
+                                          style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:3,padding:"3px 8px",border:"1px solid var(--c-blue-solid)",background:"var(--bg-limit)",color:"var(--c-blue)",fontWeight:600}}>
+                                          ✏️ Edit
+                                        </button>
+                                        <button onClick={()=>deleteEntry(e.id)}
+                                          style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:3,padding:"3px 8px",border:"1px solid var(--c-red-border)",background:"var(--bg-loss)",color:"var(--c-red)",fontWeight:600}}>
+                                          🗑
+                                        </button>
+                                      </div>
+                                    </td>
+                                  </tr>
+                                );
+                              });
+                            })()}
+                          </tbody>
+                        </table>
+                      </div>
+
+
+
+                      {/* Manual Execution Panel */}
+                      {(()=>{
+                        const activeLimits = limitOrders.filter(o=>o.status==='pending');
+                        const filledLimits = limitOrders.filter(o=>o.status==='filled');
+                        return (
+                          <div style={{marginTop:14,background:"var(--bg-sidebar)",border:"1px solid var(--border2)",borderRadius:8,padding:14}}>
+                            <div style={{color:"var(--text-secondary)",fontSize:10,letterSpacing:1,textTransform:"uppercase",marginBottom:12}}>⚡ Manual Execution</div>
+
+                            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr auto auto",gap:8,alignItems:"end",marginBottom:12}}>
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Amount ($)</div>
+                                <input value={manualOrderAmt} onChange={e=>setManualOrderAmt(e.target.value)}
+                                  placeholder="e.g. 50"
+                                  style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--border2)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12}} />
+                              </div>
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Limit Trigger Price</div>
+                                <input value={manualOrderPrice} onChange={e=>setManualOrderPrice(e.target.value)}
+                                  placeholder="optional — leave blank for now"
+                                  style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--border2)",borderRadius:4,padding:"7px 10px",color:"var(--c-amber)",fontSize:12}} />
+                              </div>
+                              <div style={{color:"var(--text-ghost)",fontSize:10,paddingBottom:2}}>
+                                {nowPrice ? <span style={{color:"var(--text-faint)"}}>Live: <strong style={{color:"var(--c-green)"}}>${nowPrice.toLocaleString()}</strong></span> : "—"}
+                              </div>
+                              <button onClick={addManualOrder}
+                                style={{cursor:"pointer",fontFamily:"inherit",fontSize:11,borderRadius:4,padding:"7px 14px",border:"1px solid var(--c-green)",background:"var(--bg-sell)",color:"var(--c-green)",fontWeight:700,whiteSpace:"nowrap"}}>
+                                ✋ Add Now
+                              </button>
+                              <button onClick={addLimitOrder}
+                                style={{cursor:"pointer",fontFamily:"inherit",fontSize:11,borderRadius:4,padding:"7px 14px",border:"1px solid var(--c-amber)",background:"var(--bg-page)",color:"var(--c-amber)",fontWeight:700,whiteSpace:"nowrap"}}>
+                                ⏳ Set Limit
+                              </button>
+                            </div>
+
+                            {/* Active limit orders */}
+                            {activeLimits.length > 0 && (
+                              <div style={{marginBottom:8}}>
+                                <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5,marginBottom:6}}>Pending Limit Orders</div>
+                                {activeLimits.map(o=>(
+                                  <div key={o.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"var(--bg-page)",border:"1px solid var(--c-green-border3)",borderRadius:4,padding:"6px 10px",marginBottom:4}}>
+                                    <span style={{color:"var(--c-amber)",fontSize:12}}>⏳ <strong>${o.amount}</strong></span>
+                                    <span style={{color:"var(--text-secondary)",fontSize:11}}>triggers when price ≤ <strong style={{color:"var(--text-primary)"}}>${o.triggerPrice}</strong></span>
+                                    <button onClick={()=>cancelLimitOrder(o.id)}
+                                      style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:3,padding:"2px 8px",border:"1px solid var(--c-red-border-soft)",background:"transparent",color:"var(--c-red)"}}>
+                                      Cancel
+                                    </button>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {/* Recently filled limit orders */}
+                            {filledLimits.length > 0 && (
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5,marginBottom:6}}>Filled</div>
+                                {filledLimits.map(o=>(
+                                  <div key={o.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",background:"var(--bg-sell)",border:"1px solid var(--c-green-border)",borderRadius:4,padding:"6px 10px",marginBottom:4}}>
+                                    <span style={{color:"var(--c-green)",fontSize:12}}>✅ <strong>${o.amount}</strong></span>
+                                    <span style={{color:"var(--text-secondary)",fontSize:11}}>filled @ <strong style={{color:"var(--c-green)"}}>${o.filledAt}</strong> (limit was ≤ ${o.triggerPrice})</span>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+
+                            {activeLimits.length===0 && filledLimits.length===0 && (
+                              <div style={{color:"var(--text-ghost)",fontSize:11,fontStyle:"italic"}}>
+                                Enter an amount and click "Add Now" to inject immediately, or set a limit trigger price and click "Set Limit".
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      {/* ── Custom Sell Price Panel ── */}
+                      {(()=>{
+                        const draft = +customSellPrice;
+                        const armed = +armedSellPrice;
+                        const avgE = bot.avgEntryPrice;
+                        const qty  = bot.totalQty;
+                        const cost = bot.totalCost;
+                        const autoTp = bot.tpPrice;
+                        const isActive = armed > 0; // only a SUBMITTED price overrides auto TP
+
+                        // Draft preview — recalculated live as you type, before you submit
+                        const draftPnl    = draft > 0 && qty > 0 ? ((draft - avgE) * qty) : null;
+                        const draftPnlPct = draft > 0 && avgE > 0 ? ((draft - avgE) / avgE * 100) : null;
+                        const draftRoi    = draft > 0 && cost > 0 ? ((draft - avgE) * qty / cost * 100) : null;
+                        const draftIsProfitable = draftPnl != null && draftPnl > 0;
+
+                        // Armed numbers — what the bot will actually do, frozen at the moment of submit
+                        const armedPnl    = armed > 0 && qty > 0 ? ((armed - avgE) * qty) : null;
+                        const armedPnlPct = armed > 0 && avgE > 0 ? ((armed - avgE) / avgE * 100) : null;
+                        const armedIsProfitable = armedPnl != null && armedPnl > 0;
+
+                        const autoTpDisplay  = autoTp > 0 ? `$${autoTp.toLocaleString(undefined,{maximumFractionDigits:4})}` : "—";
+                        const hasUnsubmittedChange = draft > 0 && String(draft) !== String(armed || "");
+                        return (
+                          <div style={{marginTop:14,background:"var(--bg-sidebar)",border:`1px solid ${isActive?"var(--c-green3)":"var(--border2)"}`,borderRadius:8,padding:14,transition:"border-color 0.2s"}}>
+                            <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+                              <div style={{color:"var(--c-green)",fontSize:10,letterSpacing:1,textTransform:"uppercase"}}>
+                                🎯 Custom Sell Price
+                                {isActive && <span style={{marginLeft:8,color:"var(--c-green2)",fontSize:9,padding:"2px 6px",borderRadius:3,background:"var(--bg-sell)",border:"1px solid var(--c-green-border)"}}>ARMED — overrides auto TP</span>}
+                              </div>
+                              {isActive && (
+                                <button onClick={clearSellPrice}
+                                  style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:3,padding:"3px 9px",border:"1px solid var(--c-red-border)",background:"var(--bg-loss)",color:"var(--c-red)"}}>
+                                  ✕ Clear (use auto TP)
+                                </button>
+                              )}
+                            </div>
+
+                            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:12}}>
+                              {/* Current state read-only */}
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Your Avg Entry</div>
+                                <div style={{background:"var(--bg-sidebar)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 10px",color:avgE?"var(--c-blue)":"var(--text-ghost)",fontSize:12,fontWeight:avgE?600:400}}>
+                                  {avgE ? `$${avgE.toLocaleString(undefined,{maximumFractionDigits:4})}` : "— no position"}
+                                </div>
+                              </div>
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Auto TP (was)</div>
+                                <div style={{background:"var(--bg-sidebar)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 10px",color:isActive?"var(--text-ghost)":"var(--c-green)",fontSize:12,fontWeight:600,textDecoration:isActive?"line-through":"none",opacity:isActive?0.4:1}}>
+                                  {autoTpDisplay}
+                                </div>
+                              </div>
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Qty Held</div>
+                                <div style={{background:"var(--bg-sidebar)",border:"1px solid var(--border)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12}}>
+                                  {qty > 0 ? `${qty.toFixed(6)} ${base}` : "—"}
+                                </div>
+                              </div>
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>My Sell Price ($)</div>
+                                <div style={{display:"flex",gap:6}}>
+                                  <input
+                                    value={customSellPrice}
+                                    onChange={e=>setCustomSellPrice(e.target.value)}
+                                    onKeyDown={e=>{ if(e.key==="Enter") submitSellPrice(); }}
+                                    placeholder={autoTp > 0 ? `Auto TP: ${autoTp.toFixed(4)}` : "Enter sell price"}
+                                    style={{flex:1,width:0,background:"var(--bg-page)",border:`1px solid ${isActive?"var(--c-green3)":"var(--c-blue-solid)"}`,borderRadius:4,padding:"7px 10px",color:"var(--c-green)",fontSize:12,fontWeight:isActive?700:400}}
+                                  />
+                                  <button onClick={submitSellPrice} disabled={!(draft > 0)}
+                                    style={{cursor:draft>0?"pointer":"not-allowed",fontFamily:"inherit",fontSize:11,fontWeight:700,borderRadius:4,padding:"0 12px",border:"1px solid var(--c-blue-solid)",background:draft>0?"var(--c-blue-solid)":"var(--bg-page)",color:draft>0?"#eff6ff":"var(--text-ghost)",opacity:draft>0?1:0.6}}>
+                                    Submit
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+
+                            {/* Draft preview — live as you type, NOT yet armed */}
+                            {draft > 0 && qty > 0 && hasUnsubmittedChange && (
+                              <div style={{background:"var(--bg-page)",border:"1px dashed var(--border2)",borderRadius:6,padding:"10px 14px",marginBottom:isActive?10:0}}>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>Preview — not submitted yet</div>
+                                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+                                  <div>
+                                    <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:3,textTransform:"uppercase",letterSpacing:0.5}}>Est. P&L</div>
+                                    <div style={{color:draftIsProfitable?"var(--c-green)":"var(--c-red)",fontWeight:700,fontSize:14}}>
+                                      {draftIsProfitable?"+":""}{draftPnl.toFixed(2)} {quote}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:3,textTransform:"uppercase",letterSpacing:0.5}}>Return %</div>
+                                    <div style={{color:draftIsProfitable?"var(--c-green)":"var(--c-red)",fontWeight:700,fontSize:14}}>
+                                      {draftIsProfitable?"+":""}{draftPnlPct.toFixed(3)}%
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:3,textTransform:"uppercase",letterSpacing:0.5}}>ROI on Cost</div>
+                                    <div style={{color:draftIsProfitable?"var(--c-green)":"var(--c-red)",fontWeight:700,fontSize:14}}>
+                                      {draftIsProfitable?"+":""}{draftRoi.toFixed(3)}%
+                                    </div>
+                                  </div>
+                                </div>
+                                <div style={{marginTop:8,color:"var(--text-muted)",fontSize:11}}>
+                                  Click <strong>Submit</strong> to arm this price — nothing happens until you do.
+                                </div>
+                              </div>
+                            )}
+
+                            {/* Armed confirmation — exactly what the bot will do, frozen at submit time */}
+                            {isActive && (
+                              <div style={{background:armedIsProfitable?"var(--bg-sell)":"var(--bg-loss)",border:`1px solid ${armedIsProfitable?"var(--c-green-border)":"var(--c-red-border)"}`,borderRadius:6,padding:"10px 14px"}}>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:6,textTransform:"uppercase",letterSpacing:0.5}}>✅ Armed — bot will sell here</div>
+                                <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8}}>
+                                  <div>
+                                    <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:3,textTransform:"uppercase",letterSpacing:0.5}}>Trigger Price</div>
+                                    <div style={{color:"var(--c-green)",fontWeight:700,fontSize:14}}>
+                                      ${armed.toLocaleString(undefined,{maximumFractionDigits:4})}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:3,textTransform:"uppercase",letterSpacing:0.5}}>Est. Profit</div>
+                                    <div style={{color:armedIsProfitable?"var(--c-green)":"var(--c-red)",fontWeight:700,fontSize:14}}>
+                                      {armedIsProfitable?"+":""}{armedPnl!=null?armedPnl.toFixed(2):"—"} {quote}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:3,textTransform:"uppercase",letterSpacing:0.5}}>Return %</div>
+                                    <div style={{color:armedIsProfitable?"var(--c-green)":"var(--c-red)",fontWeight:700,fontSize:14}}>
+                                      {armedIsProfitable?"+":""}{armedPnlPct!=null?armedPnlPct.toFixed(3):"—"}%
+                                    </div>
+                                  </div>
+                                </div>
+                                {!armedIsProfitable && (
+                                  <div style={{marginTop:8,color:"var(--c-red)",fontSize:11}}>
+                                    ⚠ This trigger is below your avg entry — selling here would be a loss. Need price above <strong style={{color:"var(--c-red2)"}}>${avgE.toLocaleString(undefined,{maximumFractionDigits:4})}</strong> to break even.
+                                  </div>
+                                )}
+                                {armedIsProfitable && (
+                                  <div style={{marginTop:8,color:"var(--c-green-soft)",fontSize:11}}>
+                                    Bot will sell all <strong>{qty.toFixed(6)} {base}</strong> automatically when price reaches this target.
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {!qty && (
+                              <div style={{color:"var(--text-ghost)",fontSize:11,fontStyle:"italic"}}>
+                                No position held yet — fill at least one level to use custom sell.
+                              </div>
+                            )}
+                            {qty > 0 && !draft && !isActive && (
+                              <div style={{color:"var(--text-faint)",fontSize:11,fontStyle:"italic"}}>
+                                Enter your target sell price above and click Submit. Bot will sell when market hits it — overriding the auto TP of {autoTpDisplay}.
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+
+                      {/* Target Average Adjustment Calculator */}
+                      {(()=>{
+                        const liveAvg  = bot.avgEntryPrice > 0 ? bot.avgEntryPrice : null;
+                        const liveMkt  = nowPrice || null;
+                        const liveCost = bot.totalCost > 0 ? bot.totalCost : null;
+
+                        const curAvg  = taaAvgLocked  ? +taaAvg  : liveAvg;
+                        const curMkt  = taaMktLocked  ? +taaMkt  : liveMkt;
+                        const curCost = taaCostLocked ? +taaCost : liveCost;
+                        const tgtAvg  = +targetAvgPrice || null;
+
+                        let result = null;
+                        if (curAvg && tgtAvg && curMkt && curCost) {
+                          if (tgtAvg >= curAvg) {
+                            result = { noAction: true };
+                          } else {
+                            const currentQty  = curCost / curAvg;
+                            const requiredQty = (tgtAvg * currentQty - curCost) / (curMkt - tgtAvg);
+                            result = requiredQty > 0
+                              ? { invest: (requiredQty * curMkt).toFixed(2), atPrice: curMkt.toFixed(4), toAvg: tgtAvg.toFixed(4) }
+                              : { noAction: true };
+                          }
+                        }
+
+                        const fieldStyle = (locked) => ({
+                          width:"100%", background:"var(--bg-page)",
+                          border:`1px solid ${locked?"var(--c-amber)":"var(--border)"}`,
+                          borderRadius:4, padding:"7px 10px",
+                          color: locked?"var(--c-amber)":"var(--text-primary)", fontSize:12
+                        });
+
+                        return (
+                          <div style={{marginTop:14,background:"var(--bg-sidebar)",border:"1px solid var(--c-blue-soft)",borderRadius:8,padding:14}}>
+                            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+                              <div style={{color:"var(--c-blue)",fontSize:10,letterSpacing:1,textTransform:"uppercase"}}>🎯 Target Average Adjustment</div>
+                              <button
+                                onClick={()=>{ setTaaAvg(""); setTaaMkt(""); setTaaCost(""); setTaaAvgLocked(false); setTaaMktLocked(false); setTaaCostLocked(false); }}
+                                style={{cursor:"pointer",fontFamily:"inherit",fontSize:10,borderRadius:4,padding:"4px 10px",border:"1px solid var(--c-blue-solid)",background:"var(--c-blue-solid)",color:"#eff6ff",fontWeight:700,letterSpacing:0.5}}
+                                title="Auto-fill all three fields from current bot state"
+                              >
+                                ⟳ Fetch Live
+                              </button>
+                            </div>
+
+                            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:12}}>
+                              <div>
+                                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+                                  <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5}}>Current Avg Price</div>
+                                  {taaAvgLocked && <span style={{fontSize:9,color:"var(--c-amber)",cursor:"pointer"}} onClick={()=>{setTaaAvg("");setTaaAvgLocked(false);}}>↩ auto</span>}
+                                </div>
+                                <input
+                                  value={taaAvgLocked ? taaAvg : (liveAvg ? liveAvg.toLocaleString(undefined,{maximumFractionDigits:4}) : "")}
+                                  onChange={e=>{ setTaaAvg(e.target.value); setTaaAvgLocked(true); }}
+                                  placeholder={liveAvg ? `$${liveAvg.toLocaleString(undefined,{maximumFractionDigits:4})}` : "— bot not active"}
+                                  style={fieldStyle(taaAvgLocked)}
+                                />
+                              </div>
+                              <div>
+                                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+                                  <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5}}>Current Market Price</div>
+                                  {taaMktLocked && <span style={{fontSize:9,color:"var(--c-amber)",cursor:"pointer"}} onClick={()=>{setTaaMkt("");setTaaMktLocked(false);}}>↩ auto</span>}
+                                </div>
+                                <input
+                                  value={taaMktLocked ? taaMkt : (liveMkt ? liveMkt.toLocaleString(undefined,{maximumFractionDigits:4}) : "")}
+                                  onChange={e=>{ setTaaMkt(e.target.value); setTaaMktLocked(true); }}
+                                  placeholder={liveMkt ? `$${liveMkt.toLocaleString(undefined,{maximumFractionDigits:4})}` : "—"}
+                                  style={fieldStyle(taaMktLocked)}
+                                />
+                              </div>
+                              <div>
+                                <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:4}}>
+                                  <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:0.5}}>Total Invested ($)</div>
+                                  {taaCostLocked && <span style={{fontSize:9,color:"var(--c-amber)",cursor:"pointer"}} onClick={()=>{setTaaCost("");setTaaCostLocked(false);}}>↩ auto</span>}
+                                </div>
+                                <input
+                                  value={taaCostLocked ? taaCost : (liveCost ? liveCost.toFixed(2) : "")}
+                                  onChange={e=>{ setTaaCost(e.target.value); setTaaCostLocked(true); }}
+                                  placeholder={liveCost ? `$${liveCost.toFixed(2)}` : "— no positions"}
+                                  style={fieldStyle(taaCostLocked)}
+                                />
+                              </div>
+                              <div>
+                                <div style={{color:"var(--text-faint)",fontSize:10,marginBottom:4,textTransform:"uppercase",letterSpacing:0.5}}>Target Average Price</div>
+                                <input
+                                  value={targetAvgPrice}
+                                  onChange={e=>setTargetAvgPrice(e.target.value)}
+                                  placeholder="Enter target avg price"
+                                  style={{width:"100%",background:"var(--bg-page)",border:"1px solid var(--c-blue-solid)",borderRadius:4,padding:"7px 10px",color:"var(--text-primary)",fontSize:12}}
+                                />
+                              </div>
+                            </div>
+
+                            {/* Result */}
+                            {result && !result.noAction && (
+                              <div style={{background:"var(--bg-sell)",border:"1px solid var(--c-green-border)",borderRadius:6,padding:"10px 14px",fontSize:12}}>
+                                <span style={{color:"var(--text-secondary)"}}>You need to invest </span>
+                                <strong style={{color:"var(--c-green)"}}>${result.invest}</strong>
+                                <span style={{color:"var(--text-secondary)"}}> at </span>
+                                <strong style={{color:"var(--text-primary)"}}>${result.atPrice}</strong>
+                                <span style={{color:"var(--text-secondary)"}}> to reach an average of </span>
+                                <strong style={{color:"var(--c-blue)"}}>${result.toAvg}</strong>
+                                <span style={{color:"var(--text-secondary)"}}>.</span>
+                              </div>
+                            )}
+                            {result && result.noAction && (
+                              <div style={{background:"var(--bg-sell)",border:"1px solid var(--c-green-border2)",borderRadius:6,padding:"10px 14px",color:"var(--text-secondary)",fontSize:12}}>
+                                ✅ No additional investment needed — target already achieved or not reachable at current price.
+                              </div>
+                            )}
+                            {!result && (!curAvg || !curCost) && (
+                              <div style={{color:"var(--text-ghost)",fontSize:11,fontStyle:"italic"}}>
+                                Fill in the fields above or hit Fetch Live — then enter a target average price.
+                              </div>
+                            )}
+                            {!result && curAvg && curCost && !tgtAvg && (
+                              <div style={{color:"var(--text-ghost)",fontSize:11,fontStyle:"italic"}}>
+                                Enter a target average price above to calculate.
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
+                    </div>
+                }
+              </div>
+            )}
+
+            {/* ═══ MONITOR TAB ═══ */}}
+            {tab==="monitor" && (
+              <div>
+                <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:14,marginBottom:16}}>
+                  {[
+                    {label:"Current Price",  val: nowPrice ? `$${nowPrice.toLocaleString()}` : "—",                                         color:"var(--text-primary)"},
+                    {label:"Avg Entry",       val: bot.avgEntryPrice>0 ? `$${bot.avgEntryPrice.toLocaleString(undefined,{maximumFractionDigits:4})}` : "—", color:"var(--c-blue)"},
+                    {label:"Sell Target",  val: (+armedSellPrice>0) ? `$${(+armedSellPrice).toLocaleString(undefined,{maximumFractionDigits:4})} ✎` : (bot.tpPrice>0 ? `$${bot.tpPrice.toLocaleString(undefined,{maximumFractionDigits:4})}` : "—"),  color:(+armedSellPrice>0)?"var(--c-green2)":"var(--c-green)"},
+                    {label:"Total Invested",  val: bot.totalCost>0 ? `$${bot.totalCost.toFixed(2)}` : "—",                                  color:"var(--c-amber)"},
+                    {label:"Qty Held",        val: bot.totalQty>0 ? `${bot.totalQty.toFixed(6)} ${base}` : "—",                             color:"var(--text-primary)"},
+                    {label:"Unrealized P&L",  val: bot.totalQty>0 ? `${pnl>=0?"+":""}$${pnl.toFixed(2)} (${pnlP>=0?"+":""}${pnlP.toFixed(2)}%)` : "—", color:pnl>=0?"var(--c-green)":"var(--c-red)"},
+                    {label:"Levels Filled",   val: `${bot.filledLevels.length} / ${cfg.maxLevels}`,                                          color:"var(--text-secondary)"},
+                    {label:"Bot Status",      val: bot.status.toUpperCase(),                                                                 color:bot.status==="sell_failed"?"var(--c-red)":isRunning?"var(--c-green)":"var(--c-amber)"},
+                    {label:"Exchange",        val: EXCHANGES[exchange].name,                                                                  color:exC},
+                  ].map(({label,val,color})=>(
+                    <Card key={label}>
+                      <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:1,marginBottom:8}}>{label}</div>
+                      <div style={{color,fontSize:16,fontWeight:700}}>{val}</div>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* ── CURRENT LEVEL INFO BOX ── */}
+                {(() => {
+                  const activeLevelIdx = bot.currentLevel; // next level to fill (0-based)
+                  const lastFilledIdx  = activeLevelIdx - 1;
+                  const activeLevel    = levels[activeLevelIdx];   // next pending level
+                  const lastFilled     = levels[lastFilledIdx];    // most recently filled
+                  const displayLevel   = activeLevel || lastFilled; // fall back to last if all filled
+                  const isAllFilled    = !activeLevel && bot.filledLevels.length > 0;
+                  const isIdle         = bot.filledLevels.length === 0 && !isRunning;
+                  const dropToNext     = activeLevel && nowPrice ? ((nowPrice - activeLevel.price) / nowPrice * 100).toFixed(2) : null;
+                  if (!displayLevel && isIdle) return null;
+                  return (
+                    <div style={{marginBottom:14,background:"var(--bg-panel)",border:"1px solid var(--c-blue-soft)",borderRadius:8,padding:16,position:"relative",overflow:"hidden"}}>
+                      {/* accent bar */}
+                      <div style={{position:"absolute",top:0,left:0,bottom:0,width:3,background:isAllFilled?"var(--c-green)":activeLevel?"var(--c-blue)":"var(--border)",borderRadius:"8px 0 0 8px"}} />
+                      <div style={{marginLeft:8}}>
+                        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:12}}>
+                          <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:1}}>
+                            {isAllFilled ? "📋 All Levels Filled" : activeLevel ? `📍 Current Level — L${activeLevel.level}` : "📋 Level Info"}
+                          </div>
+                          {activeLevel && dropToNext && (
+                            <div style={{background:"var(--c-blue-soft)",borderRadius:4,padding:"2px 8px",fontSize:10,color:"var(--c-blue)",fontWeight:600}}>
+                              {dropToNext}% to trigger
+                            </div>
+                          )}
+                        </div>
+
+                        {displayLevel && (
+                          <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10}}>
+                            {[
+                              {label:"Buy Trigger", val:`$${displayLevel.price.toLocaleString(undefined,{maximumFractionDigits:4})}`, color: activeLevel?"var(--c-blue)":"var(--text-muted)"},
+                              {label:"Order Size",  val:`$${displayLevel.amount.toFixed(2)}`, color:"var(--c-amber)"},
+                              {label:"Qty to Buy",  val:`${displayLevel.qty.toFixed(6)} ${base}`, color:"var(--text-primary)"},
+                              {label:"Avg After Fill", val:`$${displayLevel.avgPrice.toLocaleString(undefined,{maximumFractionDigits:4})}`, color:"var(--c-purple-soft)"},
+                              {label:"TP After Fill",  val:`$${displayLevel.tpPrice.toLocaleString(undefined,{maximumFractionDigits:4})}`, color:"var(--c-green)"},
+                              {label:"Profit at TP",   val:`$${displayLevel.profitAtTP.toFixed(2)}`, color:"var(--c-green2)"},
+                              {label:"Total Cost",      val:`$${displayLevel.totalCost.toFixed(2)}`, color:"var(--c-amber)"},
+                              {label:"Total Qty",       val:`${displayLevel.totalQty.toFixed(6)} ${base}`, color:"var(--text-secondary)"},
+                              {label:"Drop vs Entry",   val:`${displayLevel.lossVsEntry.toFixed(2)}%`, color: displayLevel.lossVsEntry<0?"var(--c-red)":"var(--text-muted)"},
+                            ].map(({label,val,color})=>(
+                              <div key={label} style={{background:"var(--bg-sidebar)",borderRadius:5,padding:"8px 10px"}}>
+                                <div style={{color:"var(--text-ghost)",fontSize:9,textTransform:"uppercase",letterSpacing:0.5,marginBottom:4}}>{label}</div>
+                                <div style={{color,fontSize:12,fontWeight:700}}>{val}</div>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {isAllFilled && (
+                          <div style={{marginTop:10,background:"var(--bg-sell)",border:"1px solid var(--c-green-border2)",borderRadius:5,padding:"8px 12px",fontSize:11,color:"var(--c-green-soft)"}}>
+                            🎉 All {bot.filledLevels.length} levels filled — holding full position, waiting for TP at <strong style={{color:"var(--c-green)"}}>${bot.tpPrice.toLocaleString(undefined,{maximumFractionDigits:4})}</strong>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
+
+
+                  <Card>
+                    <div style={{color:"var(--text-faint)",fontSize:10,textTransform:"uppercase",letterSpacing:1,marginBottom:10}}>Level Progress</div>
+                    <div style={{display:"flex",gap:6,marginBottom:6}}>
+                      {levels.map((l,i)=>(
+                        <div key={i} style={{flex:1,height:8,borderRadius:4,background:bot.filledLevels.includes(l.level)?"var(--c-green)":"var(--border)",transition:"background 0.3s"}} />
+                      ))}
+                    </div>
+                    <div style={{color:"var(--text-muted)",fontSize:10}}>{bot.filledLevels.length} of {levels.length} levels filled</div>
+                  </Card>
+                )}
+              </div>
+            )}
+
+            {/* ═══ LOGS TAB ═══ */}
+            {tab==="logs" && (
+              <div>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+                  <SectionTitle>Activity Log</SectionTitle>
+                  <button onClick={()=>setLogs([])} style={{...btnBase,background:"transparent",borderColor:"var(--border)",color:"var(--text-muted)",fontSize:10}}>Clear</button>
+                </div>
+                <div style={{background:"var(--bg-muted)",borderRadius:6,padding:12,maxHeight:"calc(100vh - 200px)",overflowY:"auto",border:"1px solid var(--border)"}}>
+                  {logs.length===0
+                    ? <div style={{color:"var(--text-ghost)",textAlign:"center",padding:24,fontSize:12}}>No activity yet — start the bot to see logs here.</div>
+                    : logs.map((l,i)=>(
+                        <div key={i} style={{marginBottom:6,display:"flex",gap:10}}>
+                          <span style={{color:"var(--text-ghost)",fontSize:10,whiteSpace:"nowrap",paddingTop:1}}>{l.ts}</span>
+                          <span style={{fontSize:12,color:l.type==="success"?"var(--c-green)":l.type==="buy"?"var(--c-blue)":l.type==="error"?"var(--c-red)":l.type==="warn"?"var(--c-amber)":"var(--text-secondary)"}}>{l.msg}</span>
+                        </div>
+                      ))
+                  }
+                </div>
+              </div>
+            )}
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
